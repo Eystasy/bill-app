@@ -1,6 +1,6 @@
 [package]
 name = "bill-desktop"
-version = "1.0.5"
+version = "1.0.6"
 description = "拾光记账 Windows 桌面端"
 edition = "2021"
 
