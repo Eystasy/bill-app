@@ -79,7 +79,7 @@ function fileStamp(d: Date): string {
 }
 
 const SHEET_NOTES = [
-  ['拾光记账 · xlsx 导入导出说明'],
+  ['好记账 · xlsx 导入导出说明'],
   [''],
   ['工作表“账单”的列（第一行是表头，请勿改名或调换顺序）：'],
   ['记录ID｜账本｜日期｜时间｜类型｜分类｜金额(元)｜备注'],
@@ -135,7 +135,7 @@ function addNotesSheet(wb: Workbook): void {
 export async function buildExportWorkbook(input: ExportInput): Promise<BuiltWorkbook> {
   const ExcelJS = await loadExcelJS();
   const wb = new ExcelJS.Workbook();
-  wb.creator = '拾光记账';
+  wb.creator = '好记账';
   wb.created = input.now ?? new Date();
 
   const catName = new Map(input.categories.map((c) => [c.id, c.name]));
@@ -197,13 +197,13 @@ export async function buildExportWorkbook(input: ExportInput): Promise<BuiltWork
   const stamp = fileStamp(input.now ?? new Date());
   const prefix = input.scope === 'total' ? '总账本' : input.ledgerIds.length === 1 ? input.ledgerNames[input.ledgerIds[0]] ?? '账本' : '账本';
   const safePrefix = prefix.replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 24) || '账本';
-  return { buffer: buffer as ArrayBuffer, fileName: `拾光记账_${safePrefix}_${stamp}.xlsx`, count: rows.length };
+  return { buffer: buffer as ArrayBuffer, fileName: `好记账_${safePrefix}_${stamp}.xlsx`, count: rows.length };
 }
 
 export async function buildTemplateWorkbook(): Promise<BuiltWorkbook> {
   const ExcelJS = await loadExcelJS();
   const wb = new ExcelJS.Workbook();
-  wb.creator = '拾光记账';
+  wb.creator = '好记账';
   const ws = wb.addWorksheet('账单');
   ws.addRow([...XLSX_COLUMNS]);
   styleHeader(ws, [38, 18, 12, 8, 8, 14, 14, 40]);
@@ -226,7 +226,7 @@ export async function buildTemplateWorkbook(): Promise<BuiltWorkbook> {
   addNotesSheet(wb);
   const out = await wb.xlsx.writeBuffer();
   const buffer = out instanceof ArrayBuffer ? out : new Uint8Array(out as ArrayBufferLike).buffer;
-  return { buffer: buffer as ArrayBuffer, fileName: '拾光记账_导入模板.xlsx', count: 0 };
+  return { buffer: buffer as ArrayBuffer, fileName: '好记账_导入模板.xlsx', count: 0 };
 }
 
 // ---------------------------------------------------------------------------

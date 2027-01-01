@@ -1,5 +1,5 @@
 /* ==========================================================================
-   拾光记账 · base tokens / reset / primitives
+   好记账 · base tokens / reset / primitives
    ========================================================================== */
 
 :root {
@@ -8,26 +8,26 @@
     'Microsoft YaHei UI', 'Microsoft YaHei', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'SF Mono', 'JetBrains Mono', 'Cascadia Mono', Consolas, 'Liberation Mono', monospace;
 
-  --brand: #2f6bff;
-  --brand-strong: #1d54e6;
-  --brand-soft: #eaf1ff;
-  --brand-softer: #f3f7ff;
+  --brand: #ee5037;
+  --brand-strong: #e6381d;
+  --brand-soft: #faf2ee;
+  --brand-softer: #fcf8f6;
   --brand-contrast: #ffffff;
 
-  --bg: #f3f5f9;
-  --bg-soft: #eef1f6;
+  --bg: #f9f5f3;
+  --bg-soft: #f6f1ee;
   --surface: #ffffff;
-  --surface-2: #f7f8fb;
-  --surface-3: #eef1f6;
+  --surface-2: #fbf8f7;
+  --surface-3: #f6f1ee;
   --surface-glass: rgba(255, 255, 255, 0.94);
 
-  --text: #141821;
-  --text-2: #58617a;
-  --text-3: #8b93a7;
+  --text: #191a1c;
+  --text-2: #7a5d58;
+  --text-3: #a78f8b;
   --text-inverse: #ffffff;
 
-  --line: rgba(20, 24, 33, 0.08);
-  --line-strong: rgba(20, 24, 33, 0.14);
+  --line: rgba(25, 26, 28, 0.08);
+  --line-strong: rgba(25, 26, 28, 0.14);
 
   --expense: #e4514b;
   --expense-strong: #c93a35;
@@ -39,8 +39,8 @@
   --warn-soft: #fff5e1;
   --danger: #d83a34;
   --danger-soft: #fdeceb;
-  --info: #2f6bff;
-  --info-soft: #eaf1ff;
+  --info: #ee5037;
+  --info-soft: #faf2ee;
 
   --radius-xs: 8px;
   --radius-sm: 12px;
@@ -48,11 +48,11 @@
   --radius-lg: 24px;
   --radius-pill: 999px;
 
-  --shadow-xs: 0 1px 2px rgba(20, 24, 33, 0.05);
-  --shadow-sm: 0 2px 8px rgba(20, 24, 33, 0.06);
-  --shadow-md: 0 10px 30px rgba(20, 24, 33, 0.1);
-  --shadow-lg: 0 24px 64px rgba(20, 24, 33, 0.18);
-  --shadow-brand: 0 10px 24px rgba(47, 107, 255, 0.28);
+  --shadow-xs: 0 1px 2px rgba(25, 26, 28, 0.05);
+  --shadow-sm: 0 2px 8px rgba(25, 26, 28, 0.06);
+  --shadow-md: 0 10px 30px rgba(25, 26, 28, 0.1);
+  --shadow-lg: 0 24px 64px rgba(25, 26, 28, 0.18);
+  --shadow-brand: 0 10px 24px rgba(238, 87, 64, 0.28);
 
   --sidebar-w: 256px;
   --topbar-h: 54px;
@@ -74,15 +74,15 @@
 html[data-skin='ios'] {
   --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB',
     'Microsoft YaHei', 'Segoe UI', sans-serif;
-  --brand: #2f7cf6;
-  --brand-strong: #1e63d6;
-  --brand-soft: #e8f1ff;
-  --brand-softer: #f3f8ff;
-  --bg: #f2f2f7;
-  --bg-soft: #e9e9ef;
+  --brand: #ee5037;
+  --brand-strong: #d6371e;
+  --brand-soft: #faf2ed;
+  --brand-softer: #fcf8f6;
+  --bg: #f7f4f2;
+  --bg-soft: #efebe9;
   --surface: #ffffff;
-  --surface-2: #f5f5f9;
-  --surface-3: #ebebf0;
+  --surface-2: #f9f6f5;
+  --surface-3: #f0edeb;
   --text: #111114;
   --text-2: #63636c;
   --text-3: #9a9aa3;
@@ -93,16 +93,16 @@ html[data-skin='ios'] {
   --radius-lg: 26px;
   --shadow-sm: 0 1px 3px rgba(17, 17, 20, 0.05), 0 4px 14px rgba(17, 17, 20, 0.04);
   --shadow-md: 0 8px 28px rgba(17, 17, 20, 0.09);
-  --shadow-brand: 0 10px 24px rgba(47, 124, 246, 0.3);
+  --shadow-brand: 0 10px 24px rgba(238, 80, 55, 0.3);
 }
 
 html[data-skin='windows'] {
   --font-sans: 'Segoe UI Variable Text', 'Segoe UI', 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC',
     system-ui, sans-serif;
-  --brand: #0f6cbd;
-  --brand-strong: #0b5aa0;
-  --brand-soft: #e5f1fb;
-  --brand-softer: #f2f8fd;
+  --brand: #ee5037;
+  --brand-strong: #9d210e;
+  --brand-soft: #f8eee8;
+  --brand-softer: #fcf6f3;
   --bg: #f3f3f3;
   --bg-soft: #ebebeb;
   --surface: #ffffff;
@@ -122,18 +122,18 @@ html[data-skin='windows'] {
   --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.06);
   --shadow-md: 0 8px 22px rgba(0, 0, 0, 0.12);
   --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.2);
-  --shadow-brand: 0 6px 16px rgba(15, 108, 189, 0.24);
+  --shadow-brand: 0 6px 16px rgba(188, 39, 16, 0.24);
 }
 
 html[data-skin='web'] {
-  --brand: #3366ff;
-  --brand-strong: #204fe0;
-  --brand-soft: #e9efff;
-  --brand-softer: #f4f7ff;
-  --bg: #f5f6fa;
-  --bg-soft: #eceef5;
-  --surface-2: #f7f8fc;
-  --surface-3: #eef0f6;
+  --brand: #ef5a43;
+  --brand-strong: #e03a20;
+  --brand-soft: #faf2ee;
+  --brand-softer: #fdf9f6;
+  --bg: #faf7f5;
+  --bg-soft: #f5efec;
+  --surface-2: #fcf9f7;
+  --surface-3: #f6f1ee;
   --radius: 18px;
 }
 
@@ -238,7 +238,7 @@ kbd {
 }
 
 ::selection {
-  background: rgba(47, 107, 255, 0.18);
+  background: rgba(238, 87, 64, 0.18);
 }
 
 :focus-visible {
@@ -412,7 +412,7 @@ kbd {
 .btn-primary {
   color: var(--brand-contrast);
   background: var(--brand);
-  box-shadow: 0 6px 16px rgba(47, 107, 255, 0.24);
+  box-shadow: 0 6px 16px rgba(238, 87, 64, 0.24);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -465,14 +465,14 @@ html[data-skin='windows'] .btn-primary {
 }
 
 .btn-ai-soft {
-  color: #6941d8;
-  background: linear-gradient(135deg, #f0ebff 0%, #e6f0ff 100%);
-  border-color: rgba(105, 65, 216, 0.16);
+  color: #ee5037;
+  background: linear-gradient(135deg, #faf4ef 0%, #f9f1ec 100%);
+  border-color: rgba(216, 156, 65, 0.16);
 }
 
 .btn-ai-soft:hover:not(:disabled) {
-  border-color: rgba(105, 65, 216, 0.4);
-  background: linear-gradient(135deg, #e9e1ff 0%, #ddeaff 100%);
+  border-color: rgba(216, 156, 65, 0.4);
+  background: linear-gradient(135deg, #f8eee8 0%, #f7ece5 100%);
 }
 
 .btn-demo {
@@ -620,7 +620,7 @@ textarea.input {
 textarea.input:focus {
   background: var(--surface);
   border-color: var(--brand);
-  box-shadow: 0 0 0 3px rgba(47, 107, 255, 0.14);
+  box-shadow: 0 0 0 3px rgba(238, 87, 64, 0.14);
 }
 
 .select {
@@ -788,7 +788,7 @@ html[data-skin='windows'] .switch-knob {
 .segmented-item.is-active {
   color: var(--text);
   background: var(--surface);
-  box-shadow: 0 1px 4px rgba(20, 24, 33, 0.12);
+  box-shadow: 0 1px 4px rgba(25, 26, 28, 0.12);
 }
 
 html[data-skin='ios'] .segmented {
@@ -838,8 +838,8 @@ html[data-skin='windows'] .segmented-item.is-active {
 }
 
 .tag-split {
-  color: #8a4bd8;
-  background: #f2eaff;
+  color: #d8a04b;
+  background: #faf2ee;
 }
 
 .tag-muted {
@@ -911,7 +911,7 @@ html[data-skin='windows'] .segmented-item.is-active {
   display: inline-block;
   flex: 0 0 auto;
   border-radius: 50%;
-  border: 2px solid rgba(47, 107, 255, 0.22);
+  border: 2px solid rgba(238, 87, 64, 0.22);
   border-top-color: var(--brand);
   animation: spin 0.75s linear infinite;
 }
@@ -945,8 +945,8 @@ html[data-skin='windows'] .segmented-item.is-active {
 }
 
 .cat-glyph.tone-expense {
-  color: #3c4252;
-  background: #eef1f7;
+  color: #44464a;
+  background: #f7f1ee;
 }
 
 .cat-glyph.tone-income {
@@ -993,7 +993,7 @@ html[data-skin='windows'] .segmented-item.is-active {
 }
 
 .avatar.is-ring {
-  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px rgba(47, 107, 255, 0.25);
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px rgba(238, 87, 64, 0.25);
 }
 
 /* ---- Overlay / sheets / dialogs ---- */
@@ -1010,7 +1010,7 @@ html[data-skin='windows'] .segmented-item.is-active {
 .overlay-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(12, 16, 28, 0.46);
+  background: rgba(19, 20, 21, 0.46);
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
   animation: fade-in 0.2s ease both;
@@ -1229,8 +1229,8 @@ html[data-skin='windows'] .segmented-item.is-active {
   padding: 11px 12px 11px 16px;
   border-radius: 14px;
   color: #fff;
-  background: rgba(24, 28, 40, 0.94);
-  box-shadow: 0 14px 36px rgba(12, 16, 28, 0.28);
+  background: rgba(31, 31, 33, 0.94);
+  box-shadow: 0 14px 36px rgba(19, 20, 21, 0.28);
   font-size: 13.5px;
   line-height: 1.45;
   pointer-events: auto;

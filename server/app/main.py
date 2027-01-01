@@ -84,7 +84,7 @@ def create_app() -> FastAPI:
     settings = get_settings()
 
     app = FastAPI(
-        title="拾光记账 API",
+        title="好记账 API",
         version=settings.version or __version__,
         docs_url=None,
         redoc_url=None,

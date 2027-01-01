@@ -26,16 +26,16 @@ function useElementWidth<T extends HTMLElement>(fallback: number): [React.RefObj
 }
 
 export const DONUT_COLORS = [
-  '#3D7BFF',
+  '#ee5037',
   '#E56A64',
   '#F6B244',
   '#2BB6A3',
-  '#8A6FF0',
-  '#EE7FB2',
+  '#f0bc6f',
+  '#eec27f',
   '#6FBF4A',
-  '#4FB6E8',
+  '#e8634f',
   '#B9825B',
-  '#7D8CA3',
+  '#a3827d',
 ];
 
 export function compactYuan(cents: number): string {
@@ -121,9 +121,9 @@ export function BarChart({ buckets, kind, average, activeKey, onSelect, effectiv
 
         {average > 0 && (
           <g className="chart-avg">
-            <line x1={padL} y1={avgY} x2={W - padR} y2={avgY} stroke="#3D7BFF" strokeWidth="1.2" strokeDasharray="5 4" />
-            <rect x={W - padR - 80} y={avgY - 15} width="80" height="14" rx="7" fill="#EDF3FF" />
-            <text x={W - padR - 40} y={avgY - 5} textAnchor="middle" fill="#2F5FD8" fontSize="9" fontWeight="600">
+            <line x1={padL} y1={avgY} x2={W - padR} y2={avgY} stroke="#ee5037" strokeWidth="1.2" strokeDasharray="5 4" />
+            <rect x={W - padR - 80} y={avgY - 15} width="80" height="14" rx="7" fill="#fbf5f1" />
+            <text x={W - padR - 40} y={avgY - 5} textAnchor="middle" fill="#d8462f" fontSize="9" fontWeight="600">
               日均 ¥{compactYuan(average)}
             </text>
           </g>
@@ -152,7 +152,7 @@ export function BarChart({ buckets, kind, average, activeKey, onSelect, effectiv
                 />
               )}
               {isActive && (
-                <rect x={x - 2} y={y - 3} width={barW + 4} height={h + 3} rx={Math.min(4, barW / 2 + 1)} fill="none" stroke="#3D7BFF" strokeWidth="1.5" />
+                <rect x={x - 2} y={y - 3} width={barW + 4} height={h + 3} rx={Math.min(4, barW / 2 + 1)} fill="none" stroke="#ee5037" strokeWidth="1.5" />
               )}
               {showLabel && (
                 <text

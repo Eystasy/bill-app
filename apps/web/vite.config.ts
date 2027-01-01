@@ -11,8 +11,8 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ['favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png'],
       manifest: {
-        name: '拾光记账',
-        short_name: '拾光记账',
+        name: '好记账',
+        short_name: '好记账',
         description: '三端同步的家庭记账应用，离线可用',
         lang: 'zh-CN',
         theme_color: '#2F6BFF',

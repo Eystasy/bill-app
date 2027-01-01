@@ -18,7 +18,7 @@ function Splash() {
   return (
     <div className="splash" role="status" aria-live="polite">
       <span className="brand-mark splash-mark">¥</span>
-      <strong>拾光记账</strong>
+      <strong>好记账</strong>
       <span className="splash-sub">正在打开账本…</span>
       <span className="splash-bar">
         <i />

@@ -57,5 +57,5 @@ jobs:
             echo "已切换到 Intel 机器" >> "$GITHUB_STEP_SUMMARY"
           fi
           echo "构建任务: https://github.com/$GH_REPO/actions/runs/$id" >> "$GITHUB_STEP_SUMMARY"
-          echo "IPA 在该 run 的 Artifacts 里下载（Bill-ipa）" >> "$GITHUB_STEP_SUMMARY"
+          echo "IPA 在该 run 的 Artifacts 里下载（HaoBill-ipa）" >> "$GITHUB_STEP_SUMMARY"
           gh run watch "$id" --exit-status --interval 30

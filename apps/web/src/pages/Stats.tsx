@@ -158,7 +158,7 @@ export function Stats() {
       color: DONUT_COLORS[i % DONUT_COLORS.length],
     }));
     if (total > totalTop) {
-      slices.push({ id: '__other', label: '其他', value: total - totalTop, color: '#C7CEDB' });
+      slices.push({ id: '__other', label: '其他', value: total - totalTop, color: '#dbcac7' });
     }
     return slices;
   }, [compareRows, sums, kind, catMap]);

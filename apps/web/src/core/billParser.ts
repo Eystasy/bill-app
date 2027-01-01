@@ -76,6 +76,27 @@ function cleanMerchant(raw: string): string {
  * Parse OCR text lines into a bill draft. This never writes anything: the
  * confirmation page must be reviewed by a human before a transaction is saved.
  */
+/** 微信两类页面（账单详情 / 支付成功）：取对方名称和主金额 */
+const BIG_AMOUNT_LINE = /^-?\s*[¥￥]?\s*(\d[\d,]*\.\d{2})$/;
+const NOT_NAME = /^(?:[×xX<>]|\d{1,2}:\d{2}.*|.*支付成功|全部账单|当前状态|完成)$/;
+
+function payee(lines: string[]): { name: string; cents: number | null } {
+  const norm = lines.map((l) => l.replace(/[−–—－]/g, '-').trim());
+  const at = norm.findIndex((l) => BIG_AMOUNT_LINE.test(l));
+  const cents = at < 0 ? null : moneyFromMatch(BIG_AMOUNT_LINE.exec(norm[at])![1]);
+  const strip = (s: string) => s.replace(/\s*[（(]\s*\*+[^）)]*[）)]?/g, '').replace(/[>›\s]+$/g, '').trim().slice(0, 40);
+  for (let i = 0; i < norm.length; i++) {
+    const m = /^(?:商户简称|商户全称|收款方|收款人)\s*[：:]?\s*(.*)$/.exec(norm[i]);
+    const name = m ? strip(m[1] || norm[i + 1] || '') : '';
+    if (name) return { name, cents };
+  }
+  for (let i = at - 1; i >= 0; i--) {
+    const name = strip(norm[i]);
+    if (name.length >= 2 && !NOT_NAME.test(name)) return { name, cents };
+  }
+  return { name: '', cents };
+}
+
 export function parseBill(lines: string[], learned: Record<string, string> = {}): ParsedBill {
   const clean = lines.map((l) => l.replace(/\u00a0/g, ' ').trim()).filter(Boolean);
   const text = clean.join('\n').replace(/￥/g, '¥');
@@ -121,9 +142,16 @@ export function parseBill(lines: string[], learned: Record<string, string> = {})
     if (isValidDay(candidate)) day = candidate;
   }
 
-  let merchant = '';
+  const main = payee(clean);
+  if (main.cents) {
+    const k = candidates.indexOf(main.cents);
+    if (k >= 0) candidates.splice(k, 1);
+    candidates.unshift(main.cents);
+  }
+
+  let merchant = main.name;
   const mm = /(?:商户全称|商户名称|收款方|收款人|商品说明|商品名称|商品|付款给|向)\s*[：:]?\s*([^\n]+)/.exec(text);
-  if (mm) merchant = cleanMerchant(mm[1]);
+  if (!merchant && mm) merchant = cleanMerchant(mm[1]);
   if (!merchant) {
     for (const line of clean) {
       if (STOP_MERCHANT.test(line)) continue;

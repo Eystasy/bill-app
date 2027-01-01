@@ -38,14 +38,14 @@ import {
 import { useAppStore } from './store/appStore';
 import { startSyncEngine, stopSyncEngine } from './sync/engine';
 
-export const APP_VERSION = '1.0.0';
+export const APP_VERSION = '1.0.7';
 
 function applySkinDom(skin: Skin): void {
   const root = document.documentElement;
   root.dataset.skin = skin;
   root.dataset.platform = skin === 'windows' ? 'win' : skin;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta && skin === 'web') meta.setAttribute('content', '#F2F2F7');
+  if (meta && skin === 'web') meta.setAttribute('content', '#f7f4f2');
 }
 
 function watchViewport(): void {

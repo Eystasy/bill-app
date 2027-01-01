@@ -1,4 +1,4 @@
-"""拾光记账 · 服务端（FastAPI + SQLite WAL）。"""
+"""好记账 · 服务端（FastAPI + SQLite WAL）。"""
 
 __all__ = ["__version__"]
 

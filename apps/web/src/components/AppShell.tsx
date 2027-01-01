@@ -200,9 +200,9 @@ const NAV_MAIN = [
 ];
 
 const NAV_TOOLS = [
-  { to: '/settings', label: '设置', icon: SettingsIcon },
   { to: '/trash', label: '回收站', icon: Trash },
   { to: '/shortcuts', label: '快捷指令', icon: Zap },
+  { to: '/settings', label: '设置', icon: SettingsIcon },
 ];
 
 export function AppShell() {
@@ -362,7 +362,7 @@ export function AppShell() {
             ¥
           </span>
           <div className="brand-text">
-            <strong>拾光记账</strong>
+            <strong>好记账</strong>
             <span>三端同步 · 离线可用</span>
           </div>
         </div>
@@ -408,7 +408,7 @@ export function AppShell() {
           <button type="button" className="topbar-menu" aria-label="打开菜单" onClick={() => setSidebarOpen(true)}>
             <Avatar value={group?.avatar ?? user?.avatar ?? null} size={34} fallback="🏡" />
           </button>
-          <div className="topbar-title">拾光记账</div>
+          <div className="topbar-title">好记账</div>
           <SyncBadge onOpenConflicts={() => setConflictsOpen(true)} />
         </header>
         {authExpired && (

@@ -171,7 +171,7 @@ def cmd_list_users(_args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="python -m app.cli", description="拾光记账服务端管理工具")
+    parser = argparse.ArgumentParser(prog="python -m app.cli", description="好记账服务端管理工具")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_create = sub.add_parser("create-user", help="创建用户（首个用户自动成为管理员）")

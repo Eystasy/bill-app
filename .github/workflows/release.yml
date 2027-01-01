@@ -70,7 +70,7 @@ jobs:
           files: dist/*.exe
           generate_release_notes: true
           body: |
-            ## 拾光记账 ${{ github.ref_name }}
+            ## 好记账 ${{ github.ref_name }}
 
             - Windows：下载下方 `.exe` 安装（未签名，SmartScreen 提示时选「更多信息 → 仍要运行」）
             - iOS：运行 `ios` workflow 下载未签名 IPA，TrollStore / AltStore / Sideloadly 安装

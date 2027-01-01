@@ -112,11 +112,11 @@ function TxnRow({
   return (
     <SwipeRow onDelete={onDelete} className={selected ? 'is-selected' : ''}>
       <button type="button" className={`txn-row ${selected ? 'is-selected' : ''}`} onClick={onOpen} data-txn-id={txn.id}>
-        <CategoryIcon icon={cat?.icon} name={cat?.name} size={42} tone={txn.kind} />
+        <CategoryIcon icon={cat?.icon} name={cat?.name} size={42} tone={txn.kind} active />
         <span className="txn-main">
           <span className="txn-title">
             {cat?.name ?? '未分类'}
-            {txn.source === 'ocr' && <span className="txn-tag">截图</span>}
+            {txn.source === 'ocr' && <span className="txn-tag">图片</span>}
             {txn.source === 'import' && <span className="txn-tag">导入</span>}
             {isSplit && <span className="txn-tag txn-tag-split">平摊</span>}
           </span>

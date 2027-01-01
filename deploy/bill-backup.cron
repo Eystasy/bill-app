@@ -1,3 +1,3 @@
-# 拾光记账每日备份（install.sh 可选安装到 /etc/cron.d/bill-backup）
+# 好记账每日备份（install.sh 可选安装到 /etc/cron.d/bill-backup）
 # 保留策略在 install.sh backup 内处理：默认保留 14 天
 30 3 * * * root /bin/bash /opt/billapp/install.sh backup >> /var/log/bill-backup.log 2>&1

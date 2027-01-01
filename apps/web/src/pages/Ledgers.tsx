@@ -197,15 +197,15 @@ export function Ledgers() {
   };
 
   const shareCode = async (code: string) => {
-    const text = `邀请你加入「拾光记账」一起记账，邀请码：${code}（72 小时内有效，只能使用一次）`;
+    const text = `邀请你加入「好记账」一起记账，邀请码：${code}（72 小时内有效，只能使用一次）`;
     try {
       if (isNativeClient() && !('__TAURI_INTERNALS__' in window)) {
         const { Share } = await import('@capacitor/share');
-        await Share.share({ title: '拾光记账邀请码', text, dialogTitle: '分享邀请码' });
+        await Share.share({ title: '好记账邀请码', text, dialogTitle: '分享邀请码' });
         return;
       }
       if (navigator.share) {
-        await navigator.share({ title: '拾光记账邀请码', text });
+        await navigator.share({ title: '好记账邀请码', text });
         return;
       }
     } catch {

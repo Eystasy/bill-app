@@ -1,52 +1,129 @@
-/* 1.0.2 视觉层：最后加载，覆盖基础样式。只用 Safari 15 支持的语法 */
-:root { --ink:#2c3f73; --gold:#f2c479; --font-num:'DIN Alternate','Bahnschrift','Segoe UI',-apple-system,sans-serif; }
+/* 2.0 简约视觉层：最后加载。只用 Safari 15 支持的语法 */
+:root { --ink:#1c1c1e; --gold:#febc1d; --line:#ececef; --font-num:'DIN Alternate','Bahnschrift','Segoe UI',-apple-system,sans-serif; }
 html[data-skin] {
-  --brand:#3b55a0; --brand-strong:#2c3f73; --brand-soft:#e7ebf8; --brand-softer:#f3f5fc; --info:#3b55a0; --info-soft:#e7ebf8;
-  --text:#1b2033; --text-2:#545b75; --text-3:#858ca3;
-  --expense:#cc4b3c; --expense-strong:#ad392c; --income:#1f8a63; --income-strong:#166c4d;
-  --shadow-brand:0 10px 22px rgba(44,63,115,.28);
+  --bg:#f2f2f4; --surface:#fff;
+  --brand:#ee5037; --brand-strong:#dc351b; --brand-soft:#faf2ee; --brand-softer:#fdf9f7; --info:#ee5037; --info-soft:#faf2ee;
+  --text:#1c1c1e; --text-2:#55555a; --text-3:#97979d;
+  --expense:#ee6650; --expense-strong:#d9503b; --income:#2f9a52; --income-strong:#238043;
+  --shadow-brand:0 6px 16px rgba(0,0,0,.12);
 }
-html[data-skin='ios'] { --bg:#f2f2f7; --radius:20px; --radius-lg:28px; }
-html[data-skin='windows'] { --bg:#eef0f6; --radius:8px; --radius-lg:10px; }
-html[data-skin='web'] { --bg:#f4f5fa; --radius:14px; --radius-lg:18px; }
+/* 三端字体、字号、圆角 */
+html[data-skin='ios'] { --radius:16px; --radius-lg:22px; font-family:-apple-system,'PingFang SC',sans-serif; }
+html[data-skin='windows'] { --radius:6px; --radius-lg:8px; font-family:'Segoe UI Variable Text','Segoe UI','Microsoft YaHei UI',sans-serif; }
+html[data-skin='web'] { --radius:12px; --radius-lg:16px; font-family:-apple-system,'Segoe UI','HarmonyOS Sans SC','PingFang SC','Microsoft YaHei',sans-serif; }
+html[data-skin='ios'] body { font-size:16px; font-family:inherit; }
+html[data-skin='windows'] body { font-size:14px; font-family:inherit; }
+html[data-skin='web'] body { font-size:15px; font-family:inherit; }
+html[data-skin] [class*='amount'], html[data-skin] [class*='money'], .summary-card strong, .split-total { font-family:var(--font-num); font-variant-numeric:tabular-nums; }
 
-html[data-skin] .summary-card, .app-shell[data-skin] .summary-card { background:linear-gradient(150deg,#22305c 0%,#3b4f8f 62%,#8a6a86 100%); box-shadow:var(--shadow-brand); }
-.summary-card-glow-a { background:radial-gradient(circle,rgba(242,196,121,.55),transparent 68%); }
-.summary-card-glow-b { opacity:.25; }
-.summary-card [class*='amount'], .summary-card strong { font-family:var(--font-num); font-variant-numeric:tabular-nums; }
-.summary-label { color:var(--gold); }
-html[data-skin] [class*='amount'], html[data-skin] [class*='money'] { font-family:var(--font-num); font-variant-numeric:tabular-nums; letter-spacing:.01em; }
+/* 白色总览卡，大号黑色数字 */
+html[data-skin] .summary-card, .app-shell[data-skin] .summary-card { background:#fff; color:var(--text); box-shadow:none; }
+html[data-skin] .summary-card * { color:var(--text); text-shadow:none; }
+html[data-skin] .summary-card .summary-label { color:var(--text-3); }
+html[data-skin] .summary-card-glow { display:none; }
 
-.cat-glyph.cat-glyph { background:hsl(var(--h) 68% 93%); color:hsl(var(--h) 52% 34%); border-color:transparent; font-weight:600; }
-.cat-glyph.cat-glyph.is-active { background:hsl(var(--h) 46% 42%); color:#fff; box-shadow:0 6px 14px hsl(var(--h) 46% 42% / .3); }
-html[data-skin='windows'] .cat-glyph { border-radius:8px; }
-html[data-skin='web'] .cat-glyph { border-radius:14px; }
+/* 分类图标：灰圆 + 深色线条，选中填实色 */
+.cat-glyph.cat-glyph { background:#eeeef0; color:#48484d; border-color:transparent; box-shadow:none; border-radius:50%; font-weight:600; }
+.cat-glyph.cat-glyph.is-active { background:#ee6650; color:#fff; }
+.cat-glyph.cat-glyph.is-active.tone-income { background:#4db56a; }
+html[data-skin='windows'] .cat-glyph.cat-glyph { border-radius:8px; }
+
+/* 记账面板 */
+html[data-skin] .quick-add { background:var(--bg); }
+.quick-add .chip, .quick-add .chip.chip-ocr { background:#fff; color:var(--text-2); border-color:transparent; border-radius:8px; box-shadow:none; }
+.quick-add .chip.chip-split { order:-1; color:#8a6100; background:#fff4d6; }
+.quick-add .chip.chip-split.is-active { background:var(--ink); color:#fff; }
+.quick-add .amount-row { justify-content:flex-start; background:#fff; border-radius:var(--radius) var(--radius) 0 0; padding:10px 14px 0; }
+.quick-add .amount-row * { color:var(--expense); }
+.quick-add.kind-income .amount-row * { color:var(--income); }
+.quick-add .amount-sub { background:#fff; text-align:left; padding:0 14px; }
+.quick-add .note-row { background:#fff; border-radius:0 0 var(--radius) var(--radius); padding:0 8px 6px; margin-bottom:8px; }
+.quick-add .note-input { background:transparent; border-color:transparent; }
+.quick-add .keypad { gap:6px; }
+.quick-add .key { background:#fff; color:var(--text); border:0; box-shadow:none; border-radius:var(--radius); }
+.quick-add .key:active:not(:disabled) { background:#dcdce0; }
+.quick-add .key.key-fn.is-active { background:var(--brand-soft); color:var(--brand); }
+.quick-add .key.key-save { background:#ee6650; color:#fff; font-size:16px; }
+.quick-add.kind-income .key.key-save { background:#4db56a; }
+.quick-add .key:disabled { opacity:.45; }
+
+/* 加号：黄色圆形 */
+html[data-skin] .fab:not(.fab-ai), .app-shell[data-skin] .fab:not(.fab-ai) { background:var(--gold); color:#fff; box-shadow:var(--shadow-brand); }
 
 /* iOS：毛玻璃底栏 */
-html[data-skin='ios'] .tabbar, .app-shell[data-skin='ios'] .tabbar { background:rgba(255,255,255,.82); -webkit-backdrop-filter:saturate(1.8) blur(20px); backdrop-filter:saturate(1.8) blur(20px); }
-/* Windows：浅色云母侧栏 */
-.app-shell[data-skin='windows'] .sidebar { background:linear-gradient(180deg,#e6e9f5,#eef0f6); }
-/* 网页：靛青侧栏 */
-.app-shell[data-skin='web'] .sidebar { background:#222d52; color:#d8ddf0; border-color:transparent; }
-.app-shell[data-skin='web'] .sidebar :is(.side-link,.brand-text strong,.brand-text span,.side-user-text strong,.side-user-text span,.side-user) { color:#d8ddf0; }
-.app-shell[data-skin='web'] .sidebar .side-link:hover, .app-shell[data-skin='web'] .sidebar .side-link.is-active { background:rgba(255,255,255,.12); color:#fff; }
-.app-shell[data-skin='web'] .sidebar .side-link.is-active::before { background:var(--gold); }
-.app-shell[data-skin='web'] .sidebar :is(.sidebar-add,.brand-mark) { background:var(--gold); color:#2b2140; box-shadow:none; }
-.app-shell[data-skin='web'] .sidebar .side-divider { background:rgba(255,255,255,.14); }
+html[data-skin='ios'] .tabbar, .app-shell[data-skin='ios'] .tabbar { background:rgba(248,248,248,.86); -webkit-backdrop-filter:saturate(1.8) blur(20px); backdrop-filter:saturate(1.8) blur(20px); border-color:var(--line); }
+/* 网页：白色侧栏；Windows：云母灰侧栏 + 左侧指示条 */
+.app-shell[data-skin='web'] .sidebar { background:#fff; border-right:1px solid var(--line); }
+.app-shell[data-skin='windows'] .sidebar { background:#ebebee; border-color:transparent; }
+.app-shell[data-skin] .sidebar .side-link.is-active { background:#f0f0f3; color:var(--text); }
+.app-shell[data-skin='windows'] .sidebar .side-link.is-active { background:#fff; }
+.app-shell[data-skin] .sidebar .side-link.is-active::before { background:var(--brand); }
+.app-shell[data-skin] .sidebar :is(.sidebar-add,.brand-mark) { background:var(--gold); color:var(--ink); box-shadow:none; }
+.app-shell[data-skin='windows'] :is(.card,.summary-card) { border:1px solid #e4e4e8; box-shadow:none; }
+.app-shell[data-skin='web'] :is(.card,.summary-card) { box-shadow:0 1px 2px rgba(0,0,0,.04); }
 
-/* 提示条移到顶部，避免挡住记账键和底栏 */
+/* 桌面与宽屏网页：记账面板左选分类、右输金额 */
+
+
+.toast-host { z-index:1000; }
 @media (max-width:860px) { .toast-host { bottom:calc(144px + var(--safe-bottom)); } }
 :focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
-html[data-skin] .fab:not(.fab-ai), .app-shell[data-skin] .fab:not(.fab-ai) { background:var(--ink); box-shadow:var(--shadow-brand); }
 
-/* 1.0.3：实色渐变图标 + 白色线条 */
-.cat-glyph.cat-glyph { background:linear-gradient(145deg,hsl(var(--h) 70% 66%),hsl(var(--h) 55% 47%)); color:#fff; box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 8px hsl(var(--h) 50% 45% / .22); }
-.cat-glyph.cat-glyph.is-active { background:linear-gradient(145deg,hsl(var(--h) 62% 52%),hsl(var(--h) 60% 34%)); box-shadow:0 0 0 3px #fff,0 0 0 5px hsl(var(--h) 55% 45%); }
-/* 分摊入口排到最前并用金色标出 */
-.chip.chip-split { order:-1; background:#fff4df; color:#7a5312; border-color:#f2c479; font-weight:600; }
-.chip.chip-split.is-active { background:var(--ink); color:#fff; border-color:var(--ink); }
-
-/* 1.0.4：统计页顶部平摊卡 */
-.card.settle-card { border:1.5px solid var(--gold); background:linear-gradient(180deg,#fff8ea,#fff 55%); grid-column:1 / -1; }
-.split-total { font-family:var(--font-num); font-size:24px; color:var(--ink); margin-right:6px; }
+/* 平摊卡 */
+.card.settle-card { grid-column:1 / -1; }
+.split-total { font-size:24px; color:var(--ink); margin-right:6px; }
 .split-details summary { cursor:pointer; padding:10px 0 2px; color:var(--brand); font-weight:600; }
+
+/* 快捷记账页：一屏放下键盘，分类区单独滚动 */
+html[data-skin] .quick-page-wrap { padding:8px 12px 0; }
+html[data-skin] .quick-page .quick-add { height:calc(100vh - 148px - var(--safe-bottom) - env(safe-area-inset-top,0px)); min-height:520px; max-height:760px; overflow-y:auto; box-shadow:none; padding-bottom:10px; }
+html[data-skin] .quick-add > * { flex-shrink:0; }
+html[data-skin] .quick-add > .cat-grid { flex:1 1 0; min-height:132px; overflow-y:auto; align-content:start; }
+.quick-add .quick-spacer { display:none; }
+@media (max-width:899px) { .quick-add .chips-row .chip { padding-left:8px; padding-right:8px; min-width:0; } .quick-add .chip-text { max-width:72px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } }
+
+/* 去掉残留的蓝色渐变与彩色底 */
+html[data-skin] .profile-card { background:#fff; color:var(--text); box-shadow:none; }
+html[data-skin] .profile-card * { color:var(--text); }
+html[data-skin] .profile-card .profile-card-avatar * { background:#eeeef0; }
+@media (min-width:900px) { .quick-add .chips-row { flex-wrap:wrap; } }
+
+/* 3.0 橙红 + 暖黄统一配色 */
+html[data-skin] .cat-glyph.cat-glyph.is-active { background:#ee6650; color:#fff; }
+html[data-skin] .cat-glyph.cat-glyph.is-active.tone-income { background:#4db56a; }
+.cat-cell.is-active .cat-cell-name { color:#ee6650; font-weight:600; }
+html[data-skin] .toast-host .toast { background:#fff; color:#1c1c1e; border:1px solid #ececef; border-left:4px solid var(--gold); box-shadow:0 8px 24px rgba(0,0,0,.12); }
+html[data-skin] .toast-host .toast.toast-error { border-left-color:#ee6650; }
+html[data-skin] .toast-host .toast * { color:#1c1c1e; }
+html[data-skin] .toast-host .toast-action { background:#fff4d6; }
+html[data-skin] .fab.fab-ai, .app-shell[data-skin] .fab.fab-ai { background:#fff; color:#ee6650; border:1px solid #f6d5ce; box-shadow:0 6px 16px rgba(0,0,0,.1); }
+html[data-skin] .card, html[data-skin] .settle-card, html[data-skin] .card.settle-card { background:#fff; }
+html[data-skin] .card.settle-card { border:1px solid #ececef; }
+
+/* 桌面与网页：单列记账面板 */
+@media (min-width:900px) {
+  html:is([data-skin='windows'],[data-skin='web']) .quick-overlay-panel, html:is([data-skin='windows'],[data-skin='web']) .quick-page { width:min(480px,100%) !important; }
+  html:is([data-skin='windows'],[data-skin='web']) .quick-add.quick-add { height:min(820px,94vh); min-height:0; }
+  html:is([data-skin='windows'],[data-skin='web']) .quick-page .quick-add.quick-add { height:calc(100vh - 32px); }
+  html:is([data-skin='windows'],[data-skin='web']) .quick-add .key { min-height:44px; height:44px; }
+  html:is([data-skin='windows'],[data-skin='web']) .quick-add .key.key-save { height:44px; }
+
+  /* 排版与列表 */
+  html[data-skin='web'] body { font-size:15.5px; }
+  html[data-skin='windows'] body { font-size:14.5px; }
+  html:is([data-skin='windows'],[data-skin='web']) :is(.page-title,.home-title) { font-size:28px; font-weight:700; letter-spacing:0; }
+  html:is([data-skin='windows'],[data-skin='web']) .sidebar .side-link { font-size:15px; min-height:42px; }
+  html:is([data-skin='windows'],[data-skin='web']) .txn-title { font-size:15px; font-weight:600; }
+  html:is([data-skin='windows'],[data-skin='web']) .txn-sub { font-size:13px; }
+  html:is([data-skin='windows'],[data-skin='web']) .txn-amount { font-size:17px; }
+  html[data-skin='windows'] .txn-row { min-height:54px; padding-top:6px; padding-bottom:6px; }
+  html[data-skin='web'] .txn-row { min-height:66px; }
+}
+html[data-skin] .cat-glyph.cat-glyph, html[data-skin='windows'] .cat-glyph.cat-glyph { border-radius:50%; }
+html[data-skin] .quick-add .cat-cell.is-active, html[data-skin] .quick-add .cat-cell:hover { background:transparent; border-color:transparent; box-shadow:none; }
+html[data-skin] [class*='ledger'][class*='card'] { background:#fff; border-color:#ececef; box-shadow:none; }
+html[data-skin] [class*='stat'][class*='card'] { background:#fff; border-color:#ececef; box-shadow:none; }
+html[data-skin] [class*='stat'][class*='card']::before { display:none; }
+html[data-skin] .auth-server { text-align:center; } .auth-server > .btn { width:100%; } .auth-server-row { margin-top:8px; }
+html[data-skin] .auth-aside { background:#ee6650; } html[data-skin] .auth-aside::before, html[data-skin] .auth-aside::after { display:none; }
+.brand-mark.brand-mark { background:url('/favicon.svg') center/cover no-repeat !important; font-size:0 !important; color:transparent !important; border:0 !important; box-shadow:none !important; } .brand-mark.brand-mark > * { display:none; } .auth-aside .brand-mark.brand-mark { outline:1.5px solid rgba(255,255,255,.7); border-radius:23%; }

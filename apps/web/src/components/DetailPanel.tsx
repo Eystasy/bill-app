@@ -13,7 +13,7 @@ import { ConfirmDialog } from './Ui';
 
 const SOURCE_LABEL: Record<Txn['source'], string> = {
   manual: '手动记账',
-  ocr: '截图识别',
+  ocr: '图片识别',
   import: '表格导入',
   shortcut: '快捷指令',
 };
@@ -64,7 +64,7 @@ export function TxnDetailContent({ txn, compact = false }: { txn: Txn; compact?:
   return (
     <div className={`detail-content ${compact ? 'is-compact' : ''}`} data-testid="txn-detail">
       <div className="detail-hero">
-        <CategoryIcon icon={cat?.icon} name={cat?.name} size={58} tone={txn.kind} />
+        <CategoryIcon icon={cat?.icon} name={cat?.name} size={58} tone={txn.kind} active />
         <div className="detail-hero-main">
           <div className="detail-cat">{cat ? cat.name : '未分类'}</div>
           <div className={`detail-amount ${txn.kind}`}>

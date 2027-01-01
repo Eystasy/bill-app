@@ -41,12 +41,12 @@
 }
 
 .ledger-card-total {
-  background: linear-gradient(140deg, #eef4ff 0%, #f5f2ff 100%);
-  border-color: rgba(47, 107, 255, 0.18);
+  background: linear-gradient(140deg, #faf2ee 0%, #fcf8f5 100%);
+  border-color: rgba(238, 87, 64, 0.18);
 }
 
 .ledger-card.is-mine {
-  border-color: rgba(47, 107, 255, 0.24);
+  border-color: rgba(238, 87, 64, 0.24);
 }
 
 .ledger-card-top {
@@ -237,8 +237,8 @@
   margin-top: 12px;
   padding: 14px 16px;
   border-radius: 14px;
-  background: linear-gradient(135deg, #f1f6ff 0%, #f7f3ff 100%);
-  border: 1px dashed rgba(47, 107, 255, 0.3);
+  background: linear-gradient(135deg, #fcf7f4 0%, #fcf8f6 100%);
+  border: 1px dashed rgba(238, 87, 64, 0.3);
 }
 
 .invite-active-main {
@@ -545,7 +545,7 @@
 }
 
 .cat-apply-existing.is-on {
-  border-color: rgba(47, 107, 255, 0.35);
+  border-color: rgba(238, 87, 64, 0.35);
   background: var(--brand-softer);
   color: var(--text);
 }
@@ -595,8 +595,8 @@
 }
 
 .ie-icon-import {
-  color: #6b4be0;
-  background: #f2ecff;
+  color: #ee5037;
+  background: #fbf4f0;
 }
 
 .ie-form {
@@ -798,20 +798,20 @@
   margin-bottom: 12px;
   padding: 12px 14px;
   border-radius: 14px;
-  background: #f7f4ff;
-  border: 1px solid rgba(105, 65, 216, 0.14);
+  background: #faf2ee;
+  border: 1px solid rgba(216, 156, 65, 0.14);
 }
 
 .ie-unknown-head strong {
   font-size: 13px;
-  color: #4c2f9c;
+  color: #9c702f;
 }
 
 .ie-unknown-head p {
   margin-top: 2px;
   font-size: 11.5px;
   line-height: 1.55;
-  color: #7c6aa8;
+  color: #a88f6a;
 }
 
 .ie-unknown-list {
@@ -904,7 +904,7 @@
 }
 
 .ie-row-update {
-  background: rgba(234, 241, 255, 0.45);
+  background: rgba(250, 243, 239, 0.45);
 }
 
 .ie-badge {
@@ -1037,8 +1037,8 @@
   padding: 18px 20px;
   border-radius: var(--radius);
   color: #fff;
-  background: linear-gradient(135deg, #2757d9 0%, #3674fb 52%, #5a91ff 100%);
-  box-shadow: 0 14px 30px rgba(39, 87, 217, 0.24);
+  background: linear-gradient(135deg, #ee5037 0%, #ef5942 52%, #f27a67 100%);
+  box-shadow: 0 14px 30px rgba(217, 63, 39, 0.24);
 }
 
 .profile-card-avatar .avatar.is-ring {

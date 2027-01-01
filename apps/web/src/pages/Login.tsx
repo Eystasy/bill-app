@@ -4,6 +4,7 @@ import { Eye, EyeOff, KeyRound, Lock, Sparkles, User } from 'lucide-react';
 import { APP_VERSION, enterDemo, isNativeClient, nativeApiBase, saveApiBase, signIn } from '../boot';
 import { errorText } from '../core/api';
 import { isDemoMode } from '../core/session';
+import { DEFAULT_NATIVE_API } from '../core/platform';
 import { useAppStore } from '../store/appStore';
 import { Spinner } from '../components/Icon';
 
@@ -13,7 +14,7 @@ export function AuthAside() {
       <div className="auth-aside-brand">
         <span className="brand-mark auth-brand-mark">¥</span>
         <div>
-          <strong>拾光记账</strong>
+          <strong>好记账</strong>
           <span>三端同步的家庭记账</span>
         </div>
       </div>
@@ -71,7 +72,11 @@ export function Login() {
   const [demoBusy, setDemoBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const native = isNativeClient();
-  const [apiBase, setApiBase] = useState(() => (native ? nativeApiBase() : ''));
+  const [apiBase, setApiBase] = useState(() => {
+    const cur = native ? nativeApiBase() : '';
+    return cur === DEFAULT_NATIVE_API ? '' : cur.replace(/^https:\/\//, '');
+  });
+  const [server, setServer] = useState(() => (native ? nativeApiBase() : ''));
   const [showServer, setShowServer] = useState(false);
 
   const submit = async (e: FormEvent) => {
@@ -114,9 +119,17 @@ export function Login() {
   };
 
   const saveServer = () => {
-    const saved = saveApiBase(apiBase);
-    setApiBase(saved);
-    pushToast(`服务器地址已保存：${saved}`, 'success');
+    const value = apiBase.trim().replace(/\/+$/, '');
+    if (value && !/^(https?:\/\/)?[^\s/:?#]+\.[^\s/:?#]+(:\d{1,5})?$/i.test(value)) {
+      setError('服务器域名格式不对，例如 bill.example.com');
+      return;
+    }
+    const saved = saveApiBase(value);
+    setServer(saved);
+    setApiBase(saved === DEFAULT_NATIVE_API ? '' : saved.replace(/^https:\/\//, ''));
+    setShowServer(false);
+    setError(null);
+    pushToast(`已使用服务器：${saved}`, 'success');
   };
 
   return (
@@ -126,7 +139,7 @@ export function Login() {
         <form className="auth-card" onSubmit={(e) => void submit(e)} noValidate>
           <div className="auth-card-head">
             <span className="eyebrow">欢迎回来</span>
-            <h1>登录拾光记账</h1>
+            <h1>登录好记账</h1>
             <p>使用管理员为你创建的账号登录。</p>
           </div>
 
@@ -207,21 +220,31 @@ export function Login() {
 
           {native && (
             <div className="auth-server">
-              <button type="button" className="link-btn" onClick={() => setShowServer((v) => !v)}>
-                {showServer ? '收起服务器设置' : '服务器设置'}
+              <button type="button" className="btn btn-outline" onClick={() => setShowServer((v) => !v)}>
+                {showServer ? '收起' : '自定义服务器'}
               </button>
+              <p className="auth-demo-hint">当前服务器：{server.replace(/^https:\/\//, '')}</p>
               {showServer && (
                 <div className="auth-server-row">
                   <input
                     className="input"
-                    type="url"
+                    type="text"
                     inputMode="url"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
                     value={apiBase}
-                    placeholder="https://bill.example.com"
+                    placeholder="输入域名，留空用默认"
                     onChange={(e) => setApiBase(e.target.value)}
-                    aria-label="服务器地址"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        saveServer();
+                      }
+                    }}
+                    aria-label="服务器域名"
                   />
-                  <button type="button" className="btn btn-outline btn-sm" onClick={saveServer}>
+                  <button type="button" className="btn btn-primary btn-sm" onClick={saveServer}>
                     保存
                   </button>
                 </div>

@@ -99,13 +99,13 @@ jobs:
             -configuration Release -sdk iphoneos \
             -destination 'generic/platform=iOS' -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
-          rm -rf Payload Bill.ipa
+          rm -rf Payload HaoBill.ipa
           mkdir Payload
           cp -R build/Build/Products/Release-iphoneos/App.app Payload/
-          zip -qry Bill.ipa Payload
-          ls -lh Bill.ipa
+          zip -qry HaoBill.ipa Payload
+          ls -lh HaoBill.ipa
       - uses: actions/upload-artifact@v4
         with:
-          name: Bill-ipa
-          path: apps/web/Bill.ipa
+          name: HaoBill-ipa
+          path: apps/web/HaoBill.ipa
           if-no-files-found: error

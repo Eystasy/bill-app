@@ -4,6 +4,7 @@ import { BillNative } from '@bill/native';
 import {
   Calendar,
   Camera,
+  Image as ImageIcon,
   Check,
   ChevronDown,
   ChevronLeft,
@@ -15,7 +16,7 @@ import { errorText, ocrImage } from '../core/api';
 import { parseBill, type ParsedBill } from '../core/billParser';
 import { addDays, formatMonthDay, isValidDay, moveMsToDay, msAtLocalTime } from '../core/date';
 import { hapticLight } from '../core/haptics';
-import { blobToBase64, blobToDataUrl, compressImage } from '../core/image';
+import { base64ToBlob, blobToBase64, blobToDataUrl, compressImage } from '../core/image';
 import {
   emptyKeypad,
   evaluateKeypad,
@@ -45,7 +46,6 @@ import { Avatar, CategoryIcon, Spinner } from './Icon';
 import { CheckMark, ConfirmDialog, Overlay, Segmented } from './Ui';
 
 const BIG_AMOUNT_CENTS = 10_000_000; // ¥100,000.00
-const FILE_HINT = '支持 PNG / JPG 截图';
 
 interface OcrDraft {
   busy: boolean;
@@ -68,25 +68,25 @@ const DEMO_OCR_LINES = [
 
 function demoReceiptSvg(): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="220" viewBox="0 0 180 220">
-  <rect width="180" height="220" rx="14" fill="#F4F6FB"/>
-  <rect x="34" y="12" width="112" height="196" rx="8" fill="#fff" stroke="#E3E7EF"/>
+  <rect width="180" height="220" rx="14" fill="#fbf7f4"/>
+  <rect x="34" y="12" width="112" height="196" rx="8" fill="#fff" stroke="#efe7e3"/>
   <circle cx="57" cy="40" r="13" fill="#FFD34D"/>
   <text x="57" y="45" font-size="14" text-anchor="middle" fill="#7A4A00" font-family="Arial">¥</text>
   <text x="77" y="38" font-size="11" font-weight="700" fill="#1C1C1E" font-family="PingFang SC, Microsoft YaHei, sans-serif">美团外卖</text>
   <text x="77" y="51" font-size="7" fill="#989CA6" font-family="Arial">2026-12-20 12:30</text>
-  <line x1="44" y1="64" x2="136" y2="64" stroke="#EEF0F4" stroke-dasharray="3 3"/>
+  <line x1="44" y1="64" x2="136" y2="64" stroke="#f4f0ee" stroke-dasharray="3 3"/>
   <text x="46" y="84" font-size="8" fill="#8E8E93" font-family="PingFang SC, Microsoft YaHei, sans-serif">商品金额</text>
   <text x="132" y="84" font-size="8" text-anchor="end" fill="#3A3A3C" font-family="Arial">¥35.80</text>
   <text x="46" y="100" font-size="8" fill="#8E8E93" font-family="PingFang SC, Microsoft YaHei, sans-serif">优惠</text>
   <text x="132" y="100" font-size="8" text-anchor="end" fill="#E56A64" font-family="Arial">-¥5.00</text>
-  <line x1="44" y1="112" x2="136" y2="112" stroke="#EEF0F4" stroke-dasharray="3 3"/>
+  <line x1="44" y1="112" x2="136" y2="112" stroke="#f4f0ee" stroke-dasharray="3 3"/>
   <text x="46" y="131" font-size="9" fill="#1C1C1E" font-family="PingFang SC, Microsoft YaHei, sans-serif">实付</text>
   <text x="134" y="133" font-size="15" font-weight="800" text-anchor="end" fill="#1C1C1E" font-family="Arial">¥30.80</text>
-  <rect x="46" y="150" width="88" height="18" rx="9" fill="#EEF4FF"/>
-  <text x="90" y="162" font-size="7" text-anchor="middle" fill="#3D7BFF" font-family="PingFang SC, Microsoft YaHei, sans-serif">已支付 · 示例账单</text>
-  <rect x="44" y="180" width="36" height="3" rx="1.5" fill="#E8EBF1"/>
-  <rect x="86" y="180" width="54" height="3" rx="1.5" fill="#E8EBF1"/>
-  <rect x="44" y="189" width="64" height="3" rx="1.5" fill="#E8EBF1"/>
+  <rect x="46" y="150" width="88" height="18" rx="9" fill="#faf2ee"/>
+  <text x="90" y="162" font-size="7" text-anchor="middle" fill="#ee5037" font-family="PingFang SC, Microsoft YaHei, sans-serif">已支付 · 示例账单</text>
+  <rect x="44" y="180" width="36" height="3" rx="1.5" fill="#f1ebe8"/>
+  <rect x="86" y="180" width="54" height="3" rx="1.5" fill="#f1ebe8"/>
+  <rect x="44" y="189" width="64" height="3" rx="1.5" fill="#f1ebe8"/>
 </svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
@@ -249,25 +249,17 @@ export function QuickAdd({ mode = 'overlay' }: { mode?: 'overlay' | 'page' }) {
       const expenseCats = categories.filter((c) => !c.deleted && !c.archived && c.kind === 'expense');
       let cid: string | null = null;
       if (parsed.categoryName) cid = expenseCats.find((c) => c.name === parsed.categoryName)?.id ?? null;
-      let detectedDay = today;
-      let needsConfirm = false;
-      if (parsed.day && isValidDay(parsed.day) && parsed.day <= today) {
-        detectedDay = parsed.day;
-        needsConfirm = parsed.day !== today;
-      } else if (parsed.day) {
-        needsConfirm = true;
-      }
       setKind('expense');
       setEditing(null);
       setKeypad(parsed.cents ? keypadFromCents(parsed.cents) : emptyKeypad());
       setCategoryId(cid);
       setNote((parsed.merchant || '').slice(0, 60));
-      setDay(detectedDay);
+      setDay(today);
       setOccurredAt(null);
       const cat = expenseCats.find((c) => c.id === cid);
       setSplitOn(!!cat?.is_split);
       setSplitMembers(allMembers.map((m) => m.id));
-      setOcr({ busy: false, lines, parsed, thumb, dayNeedsConfirm: needsConfirm });
+      setOcr({ busy: false, lines, parsed, thumb, dayNeedsConfirm: false });
       if (parsed.cents) void hapticLight(false);
     },
     [categories, today, allMembers],
@@ -280,7 +272,7 @@ export function QuickAdd({ mode = 'overlay' }: { mode?: 'overlay' | 'page' }) {
         const { lines, thumb } = await loader();
         if (!alive.current) return;
         const clean = lines.map((l) => l.trim()).filter(Boolean);
-        if (clean.length === 0) throw new Error('没有识别到文字，请换一张更清晰的账单截图');
+        if (clean.length === 0) throw new Error('没有识别到文字，请换一张更清晰的账单图片');
         const learned = await learnedCategoryMap();
         const parsed = parseBill(clean, learned);
         if (!alive.current) return;
@@ -306,8 +298,10 @@ export function QuickAdd({ mode = 'overlay' }: { mode?: 'overlay' | 'page' }) {
       void runOcrLines(async () => {
         const clip = await BillNative.readClipboardImage();
         if (!clip.base64) throw new Error('剪贴板里没有图片。请先截屏并拷贝到剪贴板，再运行“截图记账”快捷指令');
-        const res = await BillNative.recognize({ base64: clip.base64 });
-        return { lines: res.lines ?? [], thumb: `data:image/jpeg;base64,${clip.base64}` };
+        const small = await compressImage(base64ToBlob(clip.base64), 100 * 1024);
+        const base64 = await blobToBase64(small);
+        const res = await BillNative.recognize({ base64 });
+        return { lines: res.lines ?? [], thumb: `data:image/jpeg;base64,${base64}` };
       });
       return;
     }
@@ -319,7 +313,7 @@ export function QuickAdd({ mode = 'overlay' }: { mode?: 'overlay' | 'page' }) {
     (file: File | null | undefined) => {
       if (!file) return;
       if (!file.type.startsWith('image/')) {
-        pushToast('请选择图片格式的账单截图', 'warn');
+        pushToast('请选择账单图片', 'warn');
         return;
       }
       void runOcrLines(async () => {
@@ -329,9 +323,9 @@ export function QuickAdd({ mode = 'overlay' }: { mode?: 'overlay' | 'page' }) {
         }
         if (isNativeClient() && !('__TAURI_INTERNALS__' in window)) {
           // iOS: on-device Vision, the original image never leaves the phone.
-          const b64 = await blobToBase64(file);
+          const b64 = await blobToBase64(await compressImage(file, 100 * 1024));
           const res = await BillNative.recognize({ base64: b64 });
-          return { lines: res.lines ?? [], thumb: `data:${file.type || 'image/jpeg'};base64,${b64}` };
+          return { lines: res.lines ?? [], thumb: `data:image/jpeg;base64,${b64}` };
         }
         if (!useAppStore.getState().ocrEnabled) {
           throw new Error('服务器未开启截图识别');
@@ -566,10 +560,10 @@ export function QuickAdd({ mode = 'overlay' }: { mode?: 'overlay' | 'page' }) {
 
       {isOcr && (
         <div className="ocr-banner" data-testid="ocr-banner">
-          {ocr.thumb ? <img className="ocr-thumb" src={ocr.thumb} alt="待确认的账单截图" /> : <div className="ocr-thumb ocr-thumb-empty"><Camera size={20} /></div>}
+          {ocr.thumb ? <img className="ocr-thumb" src={ocr.thumb} alt="待确认的账单图片" /> : <div className="ocr-thumb ocr-thumb-empty"><Camera size={20} /></div>}
           <div className="ocr-banner-main">
             <strong>识别结果待确认</strong>
-            <span>{isDemoMode() ? '演示截图 · 识别结果不会自动入账，请核对后点击“确认入账”' : '请核对金额、分类、日期和备注，确认后才会入账；图片识别后即丢弃'}</span>
+            <span>{isDemoMode() ? '演示截图 · 识别结果不会自动入账，请核对后点击“确认入账”' : '请核对名称和金额，选好分类后确认入账'}</span>
           </div>
           <button type="button" className="ocr-cancel" onClick={cancelOcrDraft}>
             取消
@@ -669,9 +663,9 @@ export function QuickAdd({ mode = 'overlay' }: { mode?: 'overlay' | 'page' }) {
             <span className="chip-text">{splitOn ? `平摊 ${splitMembersList.length}人` : '平摊'}</span>
           </button>
         )}
-        <button type="button" className="chip chip-ocr" onClick={startClipboardOcr} aria-label="截图识别">
-          <Camera size={15} />
-          <span className="chip-text">截图</span>
+        <button type="button" className="chip chip-ocr" onClick={() => fileInputRef.current?.click()} aria-label="图片识别">
+          <ImageIcon size={15} />
+          <span className="chip-text">图片</span>
         </button>
         <input
           ref={fileInputRef}
@@ -702,6 +696,14 @@ export function QuickAdd({ mode = 'overlay' }: { mode?: 'overlay' | 'page' }) {
         </div>
       )}
 
+      <div className={`amount-row ${shake ? 'shake' : ''}`} data-testid="amount-display">
+        <span className="amount-currency">¥</span>
+        <span className={`amount-value ${keypad.expr ? '' : 'is-empty'}`}>{display}</span>
+      </div>
+      <div className="amount-sub">
+        {showEquals && validAmount ? `= ${formatYuan(cents!)}` : isOcr ? '请核对后确认入账' : editing ? '修改后保存' : '\u00a0'}
+      </div>
+
       <div className="note-row">
         <input
           className="note-input"
@@ -714,14 +716,6 @@ export function QuickAdd({ mode = 'overlay' }: { mode?: 'overlay' | 'page' }) {
           maxLength={120}
           onChange={(e) => setNote(e.target.value)}
         />
-      </div>
-
-      <div className={`amount-row ${shake ? 'shake' : ''}`} data-testid="amount-display">
-        <span className="amount-currency">¥</span>
-        <span className={`amount-value ${keypad.expr ? '' : 'is-empty'}`}>{display}</span>
-      </div>
-      <div className="amount-sub">
-        {showEquals && validAmount ? `= ${formatYuan(cents!)}` : isOcr ? '请核对后确认入账' : editing ? '修改后保存' : '\u00a0'}
       </div>
 
       <div className="keypad" role="group" aria-label="金额键盘">
@@ -778,7 +772,7 @@ export function QuickAdd({ mode = 'overlay' }: { mode?: 'overlay' | 'page' }) {
       {ocrBusy && (
         <div className="ocr-busy" role="status">
           <Spinner size={22} />
-          <span>{isDemoMode() ? '正在识别示例截图…' : isNativeClient() ? '正在本机识别…' : '正在识别截图…'}</span>
+          <span>{isDemoMode() ? '正在识别示例截图…' : isNativeClient() ? '正在本机识别…' : '正在识别图片…'}</span>
         </div>
       )}
       {saving && <div className="quick-saving-mask" aria-hidden="true" />}

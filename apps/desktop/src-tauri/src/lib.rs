@@ -139,7 +139,7 @@ pub fn run() {
             let menu = Menu::with_items(app, &[&quick_item, &open_item, &quit_item])?;
 
             let mut tray = TrayIconBuilder::with_id("main-tray")
-                .tooltip("拾光记账")
+                .tooltip("好记账")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, event| match event.id.as_ref() {
@@ -174,5 +174,5 @@ pub fn run() {
             }
         })
         .run(tauri::generate_context!())
-        .expect("拾光记账桌面端启动失败");
+        .expect("好记账桌面端启动失败");
 }

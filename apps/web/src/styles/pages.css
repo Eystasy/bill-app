@@ -134,9 +134,9 @@
 .capsule.is-active {
   color: var(--brand);
   background: var(--brand-soft);
-  border-color: rgba(47, 107, 255, 0.28);
+  border-color: rgba(238, 87, 64, 0.28);
   font-weight: 700;
-  box-shadow: 0 3px 10px rgba(47, 107, 255, 0.1);
+  box-shadow: 0 3px 10px rgba(238, 87, 64, 0.1);
 }
 
 .capsules-lg .capsule {
@@ -213,7 +213,7 @@ html[data-skin='windows'] .capsule {
 }
 
 .month-today-btn:hover {
-  background: #dfe9ff;
+  background: #faf2ee;
 }
 
 /* Summary card */
@@ -224,8 +224,8 @@ html[data-skin='windows'] .capsule {
   border-radius: var(--radius-lg);
   overflow: hidden;
   color: #fff;
-  background: linear-gradient(135deg, #2757d9 0%, #2f6bff 48%, #4a86ff 100%);
-  box-shadow: 0 16px 34px rgba(39, 87, 217, 0.28);
+  background: linear-gradient(135deg, #ee5037 0%, #ee5037 48%, #f16d58 100%);
+  box-shadow: 0 16px 34px rgba(217, 63, 39, 0.28);
 }
 
 .summary-card-glow {
@@ -332,7 +332,7 @@ html[data-skin='windows'] .capsule {
 html[data-skin='windows'] .summary-card {
   border-radius: 8px;
   box-shadow: none;
-  background: linear-gradient(135deg, #0f6cbd 0%, #1b7fd6 100%);
+  background: linear-gradient(135deg, #ee5037 0%, #d6341b 100%);
 }
 
 .readonly-strip {
@@ -504,16 +504,16 @@ html[data-skin='windows'] .summary-card {
   height: 17px;
   padding: 0 5px;
   border-radius: 5px;
-  background: #eef3ff;
-  color: #4b69b8;
+  background: #fbf5f2;
+  color: #b85a4b;
   font-size: 10px;
   font-weight: 650;
   flex: 0 0 auto;
 }
 
 .txn-tag-split {
-  background: #f2eaff;
-  color: #7a3fd0;
+  background: #faf2ee;
+  color: #ee5037;
 }
 
 .txn-amount {
@@ -708,7 +708,7 @@ html[data-skin='windows'] .summary-card {
 }
 
 .stat-card-balance::before {
-  background: #7c6cf2;
+  background: #f27e6c;
 }
 
 .stat-label {
@@ -832,7 +832,7 @@ html[data-skin='windows'] .summary-card {
   color: var(--brand-strong);
   font-size: 11.5px;
   font-weight: 650;
-  box-shadow: 0 2px 8px rgba(47, 107, 255, 0.12);
+  box-shadow: 0 2px 8px rgba(238, 87, 64, 0.12);
 }
 
 .chart-active-x {
@@ -1231,7 +1231,7 @@ html[data-skin='windows'] .summary-card {
   flex: 1;
   height: 8px;
   border-radius: 999px;
-  background: rgba(20, 24, 33, 0.07);
+  background: rgba(25, 26, 28, 0.07);
   overflow: hidden;
 }
 
@@ -1244,7 +1244,7 @@ html[data-skin='windows'] .summary-card {
 }
 
 .mb-paid {
-  background: linear-gradient(90deg, #5b8cff, #2f6bff);
+  background: linear-gradient(90deg, #f27a68, #ee5037);
 }
 
 .mb-owed {
@@ -1264,8 +1264,8 @@ html[data-skin='windows'] .summary-card {
 .settle-box {
   padding: 13px 14px;
   border-radius: 14px;
-  background: #f6f3ff;
-  border: 1px solid rgba(105, 65, 216, 0.12);
+  background: #fcf8f6;
+  border: 1px solid rgba(216, 156, 65, 0.12);
   margin-bottom: 14px;
 }
 
@@ -1301,14 +1301,14 @@ html[data-skin='windows'] .summary-card {
 .settle-list b {
   margin-left: auto;
   font-weight: 720;
-  color: #5c39ad;
+  color: #ee5037;
   white-space: nowrap;
 }
 
 .settle-even {
   padding: 4px 2px;
   font-size: 12.5px;
-  color: #5c39ad;
+  color: #ee5037;
 }
 
 .split-views {
@@ -1399,7 +1399,7 @@ html[data-skin='windows'] .summary-card {
 .ai-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(12, 16, 28, 0.42);
+  background: rgba(19, 20, 21, 0.42);
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
   animation: fade-in 0.22s ease both;
@@ -1414,7 +1414,7 @@ html[data-skin='windows'] .summary-card {
   flex-direction: column;
   width: min(440px, 100vw);
   background: var(--surface);
-  box-shadow: -18px 0 60px rgba(12, 16, 28, 0.2);
+  box-shadow: -18px 0 60px rgba(19, 20, 21, 0.2);
   animation: ai-slide-in 0.3s var(--ease-out) both;
 }
 
@@ -1455,8 +1455,8 @@ html[data-skin='windows'] .summary-card {
   flex: 0 0 auto;
   border-radius: 12px;
   color: #fff;
-  background: linear-gradient(145deg, #9a7cf8 0%, #6b4be0 60%, #4b3bd0 100%);
-  box-shadow: 0 6px 14px rgba(98, 70, 219, 0.28);
+  background: linear-gradient(145deg, #ee5037 0%, #ee5037 60%, #ee5037 100%);
+  box-shadow: 0 6px 14px rgba(219, 159, 70, 0.28);
 }
 
 .ai-heading {
@@ -1553,9 +1553,9 @@ html[data-skin='windows'] .summary-card {
 }
 
 .ai-chip:hover:not(:disabled) {
-  color: #5b3bc9;
-  background: #f3eeff;
-  border-color: rgba(105, 65, 216, 0.25);
+  color: #ee5037;
+  background: #fbf5f2;
+  border-color: rgba(216, 156, 65, 0.25);
 }
 
 .ai-chip:disabled {
@@ -1570,7 +1570,7 @@ html[data-skin='windows'] .summary-card {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  background: linear-gradient(180deg, #fbfbff 0%, var(--surface) 160px);
+  background: linear-gradient(180deg, #fefdfc 0%, var(--surface) 160px);
   -webkit-overflow-scrolling: touch;
 }
 
@@ -1635,7 +1635,7 @@ html[data-skin='windows'] .summary-card {
   font-size: 12px;
   font-weight: 700;
   color: #fff;
-  background: linear-gradient(145deg, #9a7cf8, #5b3bc9);
+  background: linear-gradient(145deg, #ee5037, #ee5037);
 }
 
 .ai-msg-user .ai-msg-mark {
@@ -1657,10 +1657,10 @@ html[data-skin='windows'] .summary-card {
 
 .ai-msg-user .ai-bubble {
   color: #fff;
-  background: linear-gradient(135deg, #3e7bff, #2f6bff);
+  background: linear-gradient(135deg, #ee5037, #ee5037);
   border-color: transparent;
   border-radius: 16px 16px 5px 16px;
-  box-shadow: 0 6px 16px rgba(47, 107, 255, 0.22);
+  box-shadow: 0 6px 16px rgba(238, 87, 64, 0.22);
 }
 
 .ai-msg.is-error .ai-bubble {
@@ -1697,7 +1697,7 @@ html[data-skin='windows'] .summary-card {
   height: 5px;
   margin-top: 8px;
   border-radius: 50%;
-  background: #8b6cf6;
+  background: #ee5037;
 }
 
 .ai-num {
@@ -1708,7 +1708,7 @@ html[data-skin='windows'] .summary-card {
 .ai-num-mark {
   flex: 0 0 auto;
   font-weight: 700;
-  color: #6b4be0;
+  color: #ee5037;
 }
 
 .ai-para {
@@ -1722,7 +1722,7 @@ html[data-skin='windows'] .summary-card {
   margin-left: 2px;
   vertical-align: -2px;
   border-radius: 2px;
-  background: #7c5cf0;
+  background: #f0b55c;
   animation: caret-blink 0.9s steps(2) infinite;
 }
 
@@ -1797,8 +1797,8 @@ html[data-skin='windows'] .summary-card {
 }
 
 .ai-input-row:focus-within {
-  border-color: #8b6cf6;
-  box-shadow: 0 0 0 3px rgba(124, 92, 240, 0.12);
+  border-color: #ee5037;
+  box-shadow: 0 0 0 3px rgba(240, 181, 92, 0.12);
 }
 
 .ai-input {
@@ -1828,7 +1828,7 @@ html[data-skin='windows'] .summary-card {
   flex: 0 0 auto;
   border-radius: 11px;
   color: #fff;
-  background: linear-gradient(135deg, #8b6cf6, #5b3bc9);
+  background: linear-gradient(135deg, #ee5037, #ee5037);
   transition: transform 0.12s ease, opacity 0.15s ease;
 }
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 拾光记账一键安装 / 升级 / 备份 / 恢复（Ubuntu 24.04 + Docker + 宿主机 Caddy）
+# 好记账一键安装 / 升级 / 备份 / 恢复（Ubuntu 24.04 + Docker + 宿主机 Caddy）
 # 用法：
 #   bash <(curl -fsSL https://raw.githubusercontent.com/Eystasy/bill-app/main/deploy/install.sh)
 #   bash /opt/billapp/install.sh [install | update <版本> | backup | restore <文件> | cron]

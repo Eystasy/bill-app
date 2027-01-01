@@ -39,7 +39,7 @@ export const DEMO_PARTNER: Member = {
   ledger_id: DEMO_PARTNER_LEDGER_ID,
   ledger_name: '周屿的账本',
   ledger_avatar: '☕',
-  color: '#3D7BFF',
+  color: '#ef624d',
 };
 
 export const DEMO_MEMBERS: Member[] = [DEMO_ME, DEMO_PARTNER];

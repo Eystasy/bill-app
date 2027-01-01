@@ -57,7 +57,7 @@ export function Shortcuts() {
           </span>
         </div>
         <p className="page-lead">
-          iOS 16 的 App Intents 在 15.5 上不可用，所以拾光记账用 <strong>URL Scheme + 系统快捷指令</strong> 实现“敲两下手机背面就打开记账”和“截屏后自动识别账单”。
+          iOS 16 的 App Intents 在 15.5 上不可用，所以好记账用 <strong>URL Scheme + 系统快捷指令</strong> 实现“敲两下手机背面就打开记账”和“截屏后自动识别账单”。
         </p>
       </div>
 
@@ -67,7 +67,7 @@ export function Shortcuts() {
             <h2 className="card-title">
               <Zap size={17} /> 两个 URL Scheme
             </h2>
-            <p className="card-sub">只在这台 iPhone 上安装了拾光记账时有效。</p>
+            <p className="card-sub">只在这台 iPhone 上安装了好记账时有效。</p>
           </div>
         </div>
         <UrlCopyRow url={URL_ADD} label="记一笔" hint="打开精简记账页（分类 + 键盘），直接开始记账。" />

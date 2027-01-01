@@ -7,7 +7,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
  */
 const config: CapacitorConfig = {
   appId: 'top.okkk.bill',
-  appName: '拾光记账',
+  appName: '好记账',
   webDir: 'dist',
   ios: {
     contentInset: 'never',

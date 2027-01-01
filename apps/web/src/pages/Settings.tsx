@@ -332,7 +332,7 @@ export function Settings() {
         />
         <Row
           icon={<Camera size={18} />}
-          title="截图识别（OCR）"
+          title="图片识别（OCR）"
           sub={
             isIos
               ? 'iOS 使用本机 Vision 识别，截图不上传。'
@@ -374,7 +374,7 @@ export function Settings() {
           <div className="about-brand">
             <span className="brand-mark">¥</span>
             <div>
-              <strong>拾光记账</strong>
+              <strong>好记账</strong>
               <span>版本 {APP_VERSION} · {demo ? '演示模式' : '正式版'}</span>
             </div>
           </div>
