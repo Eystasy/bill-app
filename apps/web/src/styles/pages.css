@@ -2102,3 +2102,6 @@ html[data-skin='windows'] .summary-card {
 .ai-table table { border-collapse: collapse; font-size: 0.93em; }
 .ai-table th,
 .ai-table td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; white-space: nowrap; }
+
+/* 回收站操作按钮：窄屏时换行 */
+.trash-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }

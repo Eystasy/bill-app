@@ -105,6 +105,16 @@ def _as_flag(value: Any, default: int | None = None) -> int | None:
 # ---------------------------------------------------------------------------
 
 
+PURGED = 2  # txns.deleted：0 正常，1 回收站，2 已彻底删除
+
+
+def _purge_at(row: sqlite3.Row) -> int | None:
+    hours = get_settings().trash_retention_hours
+    if hours <= 0 or int(row["deleted"]) != 1 or row["deleted_at"] is None:
+        return None
+    return int(row["deleted_at"]) + hours * 3_600_000
+
+
 def row_to_sync(table: str, row: sqlite3.Row) -> dict[str, Any]:
     """Wire format shared by pull records and conflict snapshots (no `table` key)."""
     if table == "groups":
@@ -139,6 +149,7 @@ def row_to_sync(table: str, row: sqlite3.Row) -> dict[str, Any]:
             "rev": int(row["rev"]),
             "seq": int(row["seq"]),
             "deleted": int(row["deleted"]),
+            "purge_at": _purge_at(row),
         }
     if table == "categories":
         return {
@@ -524,7 +535,15 @@ def apply_op(conn: sqlite3.Connection, user: dict[str, Any], raw_op: Any) -> tup
 
     if table == "txns":
         assert owned_ledger is not None
-        v = _validate_txn(conn, user, data, owned_ledger, old)
+        purge = data.get("deleted") == PURGED
+        if purge and old is not None:
+            # 彻底删除：保留记录作为同步标记，清掉备注和平摊；忽略客户端的其他改动
+            v = {k: old[k] for k in ("ledger_id", "kind", "amount_cents", "category_id", "occurred_at", "day", "source")}
+        else:
+            # old 为空：离线时新建后又删除并清除，仍按回收站记录校验
+            v = _validate_txn(conn, user, {**data, "deleted": 1} if purge else data, owned_ledger, old)
+        if purge:
+            v.update(note="", split=None, deleted=PURGED)
         split_json = canonical_json(v["split"]) if v["split"] is not None else None
         if old is None:
             conn.execute(
@@ -567,7 +586,14 @@ def apply_op(conn: sqlite3.Connection, user: dict[str, Any], raw_op: Any) -> tup
                 ),
             )
         was_deleted = int(old["deleted"]) if old is not None else 0
-        if v["deleted"] and not was_deleted:
+        # 进入回收站时开始计时（以服务器时间为准），离开回收站时清除
+        if v["deleted"] != 1:
+            conn.execute("UPDATE txns SET deleted_at = NULL WHERE id = ?", (record_id,))
+        elif was_deleted != 1:
+            conn.execute("UPDATE txns SET deleted_at = ? WHERE id = ?", (now_ms(), record_id))
+        if purge:
+            _audit(conn, user["id"], "purge", "txn", record_id, None, None)
+        elif v["deleted"] and not was_deleted:
             before = _audit_txn(row_to_sync("txns", old)) if old is not None else None
             after = {**_audit_txn(row_to_sync("txns", conn.execute("SELECT * FROM txns WHERE id = ?", (record_id,)).fetchone()))}
             _audit(conn, user["id"], "delete", "txn", record_id, before, after)
@@ -762,6 +788,37 @@ def process_push(user: dict[str, Any], ops: list[Any], batch_id: str | None) -> 
                 raise
     finally:
         conn.close()
+
+
+def purge_expired(now: int | None = None) -> dict[str, int]:
+    """彻底删除超过保留时长的回收站账单。返回 {group_id: 最新 seq}。"""
+    hours = get_settings().trash_retention_hours
+    if hours <= 0:
+        return {}
+    cutoff = (now_ms() if now is None else now) - hours * 3_600_000
+    changed: dict[str, int] = {}
+    conn = get_conn()
+    try:
+        with write_lock:
+            conn.execute("BEGIN IMMEDIATE")
+            try:
+                rows = conn.execute(
+                    "SELECT id, group_id FROM txns WHERE deleted = 1 AND deleted_at <= ?", (cutoff,)
+                ).fetchall()
+                for row in rows:
+                    seq = next_seq(conn, row["group_id"])
+                    conn.execute(
+                        "UPDATE txns SET deleted = ?, note = '', split = NULL, deleted_at = NULL, rev = rev + 1, seq = ? WHERE id = ?",
+                        (PURGED, seq, row["id"]),
+                    )
+                    changed[row["group_id"]] = seq
+                conn.execute("COMMIT")
+            except BaseException:
+                conn.execute("ROLLBACK")
+                raise
+    finally:
+        conn.close()
+    return changed
 
 
 # ---------------------------------------------------------------------------

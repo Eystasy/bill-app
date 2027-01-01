@@ -16,7 +16,7 @@ from typing import Any, Iterator
 
 from .config import get_settings
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 DEFAULT_GROUP_NAME = "我们的小家"
 DEFAULT_GROUP_AVATAR = "🏡"
@@ -245,6 +245,14 @@ def _backup(path: Path) -> None:
         src.close()
 
 
+def _migrate(conn: sqlite3.Connection) -> None:
+    columns = {row["name"] for row in conn.execute("PRAGMA table_info(txns)")}
+    if "deleted_at" not in columns:
+        conn.execute("ALTER TABLE txns ADD COLUMN deleted_at INTEGER")
+        # 升级前已在回收站的账单，从升级时刻开始计时
+        conn.execute("UPDATE txns SET deleted_at = ? WHERE deleted = 1", (now_ms(),))
+
+
 def init_db(path: str | None = None) -> None:
     target = Path(path or db_path())
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -260,6 +268,7 @@ def init_db(path: str | None = None) -> None:
         try:
             for stmt in SCHEMA:
                 conn.execute(stmt)
+            _migrate(conn)
             conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
             conn.execute("COMMIT")
         except BaseException:

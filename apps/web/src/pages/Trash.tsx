@@ -5,11 +5,11 @@ import { errorText } from '../core/api';
 import { formatMonthDay, weekdayLabel } from '../core/date';
 import { formatYuan } from '../core/money';
 import type { Txn } from '../core/types';
-import { restoreTxn } from '../db/repo';
+import { purgeTxns, restoreTxn } from '../db/repo';
 import { useAppStore } from '../store/appStore';
 import { categoryLookup, useCategories, useLedgers, useTxns } from '../hooks/useCore';
 import { CategoryIcon, Spinner } from '../components/Icon';
-import { EmptyState } from '../components/Ui';
+import { ConfirmDialog, EmptyState } from '../components/Ui';
 
 export function TrashPage() {
   const txns = useTxns();
@@ -20,11 +20,15 @@ export function TrashPage() {
   const pushToast = useAppStore((s) => s.pushToast);
   const [busyId, setBusyId] = useState<string | null>(null);
 
+  /** 待确认彻底删除的账单 id */
+  const [purging, setPurging] = useState<string[] | null>(null);
+  const [purgeBusy, setPurgeBusy] = useState(false);
+
   const catMap = useMemo(() => categoryLookup(categories), [categories]);
   const deleted = useMemo(
     () =>
       txns
-        .filter((t) => !!t.deleted)
+        .filter((t) => t.deleted === 1)
         .sort((a, b) => b.day.localeCompare(a.day) || b.occurred_at - a.occurred_at),
     [txns],
   );
@@ -47,6 +51,28 @@ export function TrashPage() {
     }
   };
 
+  const mineIds = deleted.filter((t) => ownLedgerIds.has(t.ledger_id)).map((t) => t.id);
+
+  const purge = async () => {
+    if (!purging || purgeBusy) return;
+    setPurgeBusy(true);
+    try {
+      await purgeTxns(purging);
+      pushToast(`已彻底删除 ${purging.length} 笔账单`, 'success');
+      setPurging(null);
+    } catch (err) {
+      pushToast(errorText(err, '删除失败，请重试'), 'error');
+    } finally {
+      setPurgeBusy(false);
+    }
+  };
+
+  const expiry = (t: Txn) => {
+    if (!t.purge_at) return '';
+    const hours = Math.ceil((t.purge_at - Date.now()) / 3_600_000);
+    return hours > 0 ? ` · ${hours} 小时后自动删除` : ' · 即将自动删除';
+  };
+
   return (
     <div className="page trash-page" data-testid="trash-page">
       <div className="home-head">
@@ -57,7 +83,7 @@ export function TrashPage() {
           </div>
         </div>
         <p className="page-lead">
-          删除的账单会保留在这里（只做标记，不真正抹掉），其他设备同步后也会从列表隐藏。随时可以恢复到原来的账本和日期。
+          删除的账单默认在这里保留 72 小时，期间可以恢复到原来的账本和日期，之后自动彻底删除。彻底删除的账单无法恢复。
         </p>
       </div>
 
@@ -78,7 +104,12 @@ export function TrashPage() {
         <div className="card trash-card">
           <div className="trash-head">
             <span>共 {deleted.length} 笔已删除账单</span>
-            <span>仅本人账本的账单可以恢复</span>
+            <span>仅本人账本的账单可以操作</span>
+            {mineIds.length > 0 && (
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setPurging(mineIds)}>
+                清空回收站
+              </button>
+            )}
           </div>
           <ul className="trash-list">
             {deleted.map((t) => {
@@ -96,6 +127,7 @@ export function TrashPage() {
                       {formatMonthDay(t.day)} {weekdayLabel(t.day)}
                       {t.day === today ? '（今天）' : ''} · {ledgerName(t.ledger_id)}
                       {!mine ? ' · 只读' : ''}
+                      {expiry(t)}
                     </span>
                   </div>
                   <div className={`trash-amount ${t.kind}`}>
@@ -103,6 +135,7 @@ export function TrashPage() {
                     {formatYuan(t.amount_cents)}
                   </div>
                   {mine ? (
+                    <div className="trash-actions">
                     <button
                       type="button"
                       className="btn btn-outline btn-sm trash-restore"
@@ -111,6 +144,10 @@ export function TrashPage() {
                     >
                       {busyId === t.id ? <Spinner size={14} /> : <RotateCcw size={15} />} 恢复
                     </button>
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => setPurging([t.id])}>
+                      彻底删除
+                    </button>
+                    </div>
                   ) : (
                     <span className="trash-readonly">他人账本</span>
                   )}
@@ -120,6 +157,17 @@ export function TrashPage() {
           </ul>
         </div>
       )}
+
+      <ConfirmDialog
+        open={purging !== null}
+        title="彻底删除账单？"
+        message={`将彻底删除 ${purging?.length ?? 0} 笔账单，删除后无法恢复。`}
+        confirmLabel="彻底删除"
+        danger
+        busy={purgeBusy}
+        onConfirm={() => void purge()}
+        onCancel={() => setPurging(null)}
+      />
     </div>
   );
 }

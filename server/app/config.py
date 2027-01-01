@@ -38,6 +38,9 @@ class Settings(BaseSettings):
     ocr_enabled: str = ""
     ocr_per_hour: int = 60
 
+    # 回收站保留时长（小时），超过后自动彻底删除；0 表示不自动删除
+    trash_retention_hours: int = 72
+
     max_upload_bytes: int = 100 * 1024
     max_avatar_bytes: int = 100 * 1024
 

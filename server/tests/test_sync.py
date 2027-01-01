@@ -941,7 +941,7 @@ def test_db_schema_uses_wal_and_indexes(client, seeded):
         mode = conn.execute("PRAGMA journal_mode").fetchone()[0]
         assert str(mode).lower() == "wal"
         version = conn.execute("PRAGMA user_version").fetchone()[0]
-        assert version == 1
+        assert version == 2
         indexes = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='index'")}
         assert {"idx_txn_cat", "idx_txn_seq", "idx_txn_day", "idx_categories_group", "idx_ledgers_group"} <= indexes
         # Unique constraints that protect invariants.
@@ -949,3 +949,46 @@ def test_db_schema_uses_wal_and_indexes(client, seeded):
             conn.execute("INSERT INTO txns(id, group_id, ledger_id, kind, amount_cents, category_id, note, occurred_at, day, source, rev, seq, deleted) VALUES('x','g','l','expense',0,'c','',0,'2026-12-01','manual',1,1,0)")
     finally:
         conn.close()
+
+
+def test_trash_purge_manual_and_expired(client, seeded):
+    from app import sync as sync_module
+
+    admin = login(client)
+    conn = get_conn()
+    try:
+        cat = conn.execute("SELECT id FROM categories WHERE name = '外卖'").fetchone()["id"]
+    finally:
+        conn.close()
+    ledger = seeded["admin"]["ledger_id"]
+
+    def row(record_id):
+        c = get_conn()
+        try:
+            return dict(c.execute("SELECT * FROM txns WHERE id = ?", (record_id,)).fetchone())
+        finally:
+            c.close()
+
+    ids = []
+    for _ in range(2):
+        op = make_txn_op(ledger, cat, amount=100, day="2026-12-16")
+        op["data"]["note"] = "备注"
+        assert push_one(client, admin, op)["status"] == "ok"
+        trash = {**op, "op_id": str(uuid.uuid4()), "base_rev": 1, "data": {**op["data"], "deleted": 1}}
+        assert push_one(client, admin, trash)["status"] == "ok"
+        ids.append(op["data"]["id"])
+    assert row(ids[0])["deleted_at"] is not None
+
+    # 手动彻底删除：清掉备注；旧版本号的设备无法把它恢复。
+    purge = {**trash, "op_id": str(uuid.uuid4()), "base_rev": 2, "data": {**trash["data"], "id": ids[0], "deleted": 2}}
+    assert push_one(client, admin, purge)["status"] == "ok"
+    assert row(ids[0])["deleted"] == 2 and row(ids[0])["note"] == ""
+    stale = {**purge, "op_id": str(uuid.uuid4()), "data": {**purge["data"], "deleted": 0}}
+    assert push_one(client, admin, stale)["status"] == "conflict"
+
+    # 自动清理：未到 72 小时保留，超过后彻底删除。
+    deleted_at = row(ids[1])["deleted_at"]
+    assert sync_module.purge_expired(deleted_at + 71 * 3_600_000) == {}
+    assert sync_module.purge_expired(deleted_at + 73 * 3_600_000)
+    after = row(ids[1])
+    assert after["deleted"] == 2 and after["note"] == "" and after["rev"] == 3

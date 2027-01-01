@@ -145,7 +145,7 @@ export async function deleteTxn(id: string): Promise<void> {
   const existing = await getDb().txns.get(id);
   if (!existing || existing.deleted) return;
   await assertOwnLedger(existing.ledger_id);
-  await upsertRow('txns', { ...existing, deleted: 1 } as unknown as Record<string, unknown>);
+  await upsertRow('txns', { ...existing, deleted: 1, purge_at: null } as unknown as Record<string, unknown>);
   scheduleSoon();
 }
 
@@ -153,8 +153,19 @@ export async function restoreTxn(id: string): Promise<void> {
   const existing = await getDb().txns.get(id);
   if (!existing) throw new Error('账单不存在');
   await assertOwnLedger(existing.ledger_id);
-  if (!existing.deleted) return;
-  await upsertRow('txns', { ...existing, deleted: 0 } as unknown as Record<string, unknown>);
+  if (existing.deleted !== 1) return;
+  await upsertRow('txns', { ...existing, deleted: 0, purge_at: null } as unknown as Record<string, unknown>);
+  scheduleSoon();
+}
+
+/** 彻底删除回收站中的账单（不可恢复）。他人账本和不在回收站的记录会被拒绝或跳过。 */
+export async function purgeTxns(ids: string[]): Promise<void> {
+  for (const id of ids) {
+    const existing = await getDb().txns.get(id);
+    if (!existing || existing.deleted !== 1) continue;
+    await assertOwnLedger(existing.ledger_id);
+    await upsertRow('txns', { ...existing, deleted: 2, note: '', split: null, purge_at: null } as unknown as Record<string, unknown>);
+  }
   scheduleSoon();
 }
 

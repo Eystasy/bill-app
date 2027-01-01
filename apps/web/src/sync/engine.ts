@@ -395,6 +395,15 @@ async function handleConflict(op: OutboxOp, serverRaw: Record<string, unknown>, 
   const serverData = pickData(table, serverRaw);
   const serverRev = Number(serverRaw.rev) || 0;
   const serverSeq = Number(serverRaw.seq) || 0;
+  // 服务器上已彻底删除、本地也只是删除状态：直接采用服务器版本，不打扰用户
+  if (table === 'txns' && serverRaw.deleted === 2 && fresh.data.deleted) {
+    await db.transaction('rw', [db.txns, db.outbox, db.conflicts], async () => {
+      await db.txns.put(mapRemote(table, serverRaw) as unknown as Txn);
+      await db.outbox.where('target').equals(target).delete();
+      await db.conflicts.where('target').equals(target).delete();
+    });
+    return;
+  }
   const outcome = mergeConflict(table, fresh.before, fresh.data, serverRaw);
 
   const tableT = db.table(table) as unknown as {
@@ -523,7 +532,8 @@ function mapRemote(table: TableName, raw: Record<string, unknown>): Record<strin
       split,
       rev,
       seq,
-      deleted: deleted as 0 | 1,
+      deleted: raw.deleted === 2 ? 2 : (deleted as 0 | 1),
+      purge_at: Number(raw.purge_at) || null,
     };
     return t as unknown as Record<string, unknown>;
   }

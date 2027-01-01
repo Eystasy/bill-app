@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 import uuid
@@ -9,6 +10,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, AsyncIterator
 
+from fastapi.concurrency import run_in_threadpool
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -69,13 +71,26 @@ def error_json(
     return JSONResponse(body, status_code=status, headers=merged)
 
 
+async def _sweep_trash() -> None:
+    """启动时及之后每 10 分钟清理一次过期的回收站账单。"""
+    while True:
+        try:
+            for group_id, seq in (await run_in_threadpool(sync.purge_expired)).items():
+                await sync.hub.broadcast(group_id, seq)
+        except Exception:  # noqa: BLE001 - 清理失败不影响服务，下一轮重试
+            logger.exception("trash sweep failed")
+        await asyncio.sleep(600)
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     init_db()
     logger.info("bill-app server %s ready (db=%s)", get_settings().version, get_settings().db_path)
+    sweeper = asyncio.create_task(_sweep_trash())
     try:
         yield
     finally:
+        sweeper.cancel()
         await sync.hub.reset()
 
 

@@ -50,7 +50,10 @@ export interface Txn {
   split: Record<string, number> | null;
   rev: number;
   seq: number;
-  deleted: 0 | 1;
+  /** 0 正常，1 回收站，2 已彻底删除 */
+  deleted: 0 | 1 | 2;
+  /** 自动彻底删除时间（毫秒），由服务器下发 */
+  purge_at?: number | null;
 }
 
 export interface Member {
