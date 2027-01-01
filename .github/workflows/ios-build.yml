@@ -1,6 +1,12 @@
 name: ios-build
 run-name: ios ${{ inputs.runner }} ${{ inputs.token }}
 on:
+  workflow_call:
+    inputs:
+      runner:
+        description: 'macOS runner 标签'
+        type: string
+        default: macos-26
   workflow_dispatch:
     inputs:
       runner:

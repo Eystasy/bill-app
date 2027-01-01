@@ -55,9 +55,16 @@ jobs:
             ghcr.io/eystasy/bill-app:latest
             ghcr.io/eystasy/bill-app:${{ steps.tag.outputs.value }}
 
+  ios:
+    if: startsWith(github.ref, 'refs/tags/v')
+    uses: ./.github/workflows/ios-build.yml
+    with:
+      # 长时间排队时可临时改成 macos-26-intel
+      runner: macos-26
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [windows, server]
+    needs: [windows, server, ios]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -65,13 +72,20 @@ jobs:
         with:
           name: Bill-windows
           path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: HaoBill-ipa
+          path: dist
       - uses: softprops/action-gh-release@v2
         with:
-          files: dist/*.exe
+          files: |
+            dist/*.exe
+            dist/*.ipa
+          fail_on_unmatched_files: true
           generate_release_notes: true
           body: |
             ## 好记账 ${{ github.ref_name }}
 
             - Windows：下载下方 `.exe` 安装（未签名，SmartScreen 提示时选「更多信息 → 仍要运行」）
-            - iOS：运行 `ios` workflow 下载未签名 IPA，TrollStore / AltStore / Sideloadly 安装
+            - iOS：下载下方未签名 `.ipa`，用 TrollStore / AltStore / Sideloadly 安装
             - 服务器升级：`bash /opt/billapp/install.sh update ${{ github.ref_name }}`
