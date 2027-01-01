@@ -1,0 +1,41 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# build outputs
+dist/
+build/
+target/
+*.tsbuildinfo
+
+# local env & secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+server/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# runtime data
+data/
+backup/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+
+# generated native projects
+apps/web/ios/
+apps/web/android/
+apps/desktop/src-tauri/gen/
+
+# editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+playwright-report/
+test-results/

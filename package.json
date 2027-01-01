@@ -1,0 +1,24 @@
+{
+  "name": "bill-app",
+  "version": "1.0.4",
+  "private": true,
+  "description": "三端同步记账应用：React + Capacitor 8 + Tauri 2 + FastAPI + SQLite",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter web build",
+    "preview": "pnpm --filter web preview",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "test:server": "py -3.13 -m pytest server",
+    "e2e:screenshots": "playwright test e2e/screenshots.spec.ts",
+    "desktop:dev": "pnpm --filter desktop tauri dev",
+    "desktop:build": "pnpm --filter web build && pnpm --filter desktop tauri build"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}

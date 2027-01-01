@@ -1,0 +1,8 @@
+fastapi==0.170.9
+uvicorn[standard]==0.58.0
+argon2-cffi==25.1.0
+python-multipart==0.0.37
+httpx==0.29.0
+pydantic-settings==2.16.4
+rapidocr>=3.4,<4
+onnxruntime>=1.20,<2
