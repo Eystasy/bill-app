@@ -99,6 +99,8 @@ ENV
 
 set_version() {
   sed -i '/^BILL_VERSION=/d' "$ENV_FILE"
+  # 手动编辑过的 .env 末尾可能没有换行，先补上，避免两行粘在一起
+  [[ -z "$(tail -c1 "$ENV_FILE")" ]] || echo >> "$ENV_FILE"
   echo "BILL_VERSION=$1" >> "$ENV_FILE"
 }
 
