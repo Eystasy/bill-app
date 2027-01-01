@@ -2086,3 +2086,19 @@ html[data-skin='windows'] .summary-card {
     display: none;
   }
 }
+
+/* AI 回答中的 Markdown */
+.ai-text code,
+.ai-pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.92em;
+  background: var(--surface-2);
+  border-radius: 5px;
+}
+.ai-text code { padding: 1px 4px; }
+.ai-pre { margin: 4px 0; padding: 8px 10px; overflow-x: auto; white-space: pre; }
+.ai-hr { border: 0; border-top: 1px solid var(--line); margin: 8px 0; }
+.ai-table { overflow-x: auto; margin: 4px 0; white-space: normal; }
+.ai-table table { border-collapse: collapse; font-size: 0.93em; }
+.ai-table th,
+.ai-table td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; white-space: nowrap; }

@@ -16,6 +16,7 @@ import {
   type LocalSummary,
 } from '../features/aiLocal';
 import { Spinner } from './Icon';
+import { AiText } from './AiText';
 
 interface ChatMessage {
   id: string;
@@ -29,51 +30,8 @@ interface ChatMessage {
 
 const PRESET_ORDER: AiPreset[] = ['overview', 'save', 'where', 'anomaly', 'budget', 'settle', 'forecast'];
 
-const HEADING_RE = /^(结论|变化|做得好与需注意|建议|可压缩分类|建议额度|结算建议|估算依据|平摊分类|补充说明|前 \d+ 大支出|突增分类|金额较大的单笔|每人已付与应摊)/;
-
 function uid(): string {
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
-}
-
-function AiText({ text }: { text: string }) {
-  const lines = text.split('\n');
-  return (
-    <div className="ai-text">
-      {lines.map((line, i) => {
-        const trimmed = line.trim();
-        if (!trimmed) return <div key={i} className="ai-gap" />;
-        const heading = trimmed.match(HEADING_RE);
-        if (heading && trimmed === heading[1]) {
-          return (
-            <div key={i} className="ai-heading">
-              {trimmed}
-            </div>
-          );
-        }
-        if (/^[•\-]\s/.test(trimmed)) {
-          return (
-            <div key={i} className="ai-bullet">
-              {trimmed.replace(/^[•\-]\s/, '')}
-            </div>
-          );
-        }
-        const numbered = trimmed.match(/^(\d+)\.\s+(.*)$/);
-        if (numbered) {
-          return (
-            <div key={i} className="ai-num">
-              <span className="ai-num-mark">{numbered[1]}</span>
-              <span>{numbered[2]}</span>
-            </div>
-          );
-        }
-        return (
-          <p key={i} className="ai-para">
-            {trimmed}
-          </p>
-        );
-      })}
-    </div>
-  );
 }
 
 function signedPct(cur: number, prev: number | undefined): string {
