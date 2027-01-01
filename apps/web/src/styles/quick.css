@@ -1431,22 +1431,21 @@ html[data-skin='windows'] .chip {
   }
 }
 
-.date-sheet { padding: 16px 18px calc(16px + var(--safe-bottom)); }
-.date-sheet button, .date-sheet select { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-.date-head { display: flex; align-items: center; gap: 8px; font-size: 18px; }
-.date-head strong { flex: 1; }
-.date-head button { width: 44px; height: 40px; font-size: 28px; }
-.date-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; margin: 8px 0; }
-.date-grid > span { font-size: 12px; opacity: 0.55; }
-.date-sheet .date-grid button { height: 40px; border-radius: 12px; }
-.date-sheet .date-grid .is-today { color: #ee5037; font-weight: 700; }
-.date-sheet .date-grid .is-picked { background: #ee5037; color: #fff; }
-.date-time { display: flex; align-items: center; gap: 8px; }
-.date-time span { flex: 1; }
-.date-sheet .date-time select, .date-sheet .date-actions button { padding: 10px 12px; border-radius: 12px; background: rgba(127,127,127,0.12); }
-.date-actions { display: flex; gap: 12px; margin-top: 14px; }
-.date-actions button { flex: 1; }
-.date-sheet .date-actions .is-primary { background: #ee5037; color: #fff; }
+/* 中文日期选择器 */
+.dp { padding: 14px 16px calc(14px + var(--safe-bottom)); }
+.dp button, .dp select { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.dp-head { display: flex; align-items: center; gap: 4px; }
+.dp-head strong { flex: 1; text-align: center; font-size: 17px; }
+.dp-head button { width: 40px; height: 36px; font-size: 22px; }
+.dp-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; margin: 8px 0; }
+.dp-grid span { font-size: 12px; opacity: 0.6; }
+.dp-grid button { height: 38px; border-radius: 12px; }
+.dp-time { display: flex; align-items: center; gap: 8px; }
+.dp-time span { flex: 1; }
+.dp .dp-time select { padding: 8px 10px; border-radius: 10px; background: rgba(128,128,128,0.14); }
+.dp-actions { display: flex; gap: 12px; margin-top: 12px; }
+.dp-actions button { flex: 1; height: 42px; border-radius: 12px; background: rgba(128,128,128,0.14); }
+.dp button.is-active, .dp button.is-primary { background: #ee5037; color: #fff; }
 
 /* 手机记账面板加高到接近全屏 */
 @media (max-width: 899px) {

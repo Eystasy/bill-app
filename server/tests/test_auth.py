@@ -25,7 +25,7 @@ def test_public_config_and_health(client):
     assert cfg["ai_enabled"] is False
     assert cfg["max_upload_bytes"] == 100 * 1024
     assert cfg["max_avatar_bytes"] == 100 * 1024
-    assert cfg["version"] == "1.0.9"
+    assert cfg["version"] == "1.0.10"
     h = client.get("/api/health")
     assert h.status_code == 200 and h.json()["ok"] is True
 

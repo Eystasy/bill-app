@@ -38,7 +38,7 @@ import {
 import { useAppStore } from './store/appStore';
 import { startSyncEngine, stopSyncEngine } from './sync/engine';
 
-export const APP_VERSION = '1.0.9';
+export const APP_VERSION = '1.0.10';
 
 function applySkinDom(skin: Skin): void {
   const root = document.documentElement;
