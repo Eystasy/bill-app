@@ -1,0 +1,61 @@
+name: ios
+# 先抢 Apple Silicon（macos-26），排队超过 wait_minutes 还没开始就取消并切 Intel。
+# 用法：gh workflow run ios.yml -f wait_minutes=8 ；IPA 在 ios-build 那次运行里下载。
+on:
+  workflow_dispatch:
+    inputs:
+      wait_minutes:
+        description: 'M 机器最多排队几分钟'
+        type: string
+        default: '10'
+permissions:
+  actions: write
+  contents: read
+jobs:
+  pick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      WAIT: ${{ inputs.wait_minutes }}
+      REF: ${{ github.ref_name }}
+    steps:
+      - name: 调度 iOS 构建（排队超时切 Intel）
+        run: |
+          set -euo pipefail
+          start() { # $1=runner 标签，输出 run id
+            local t="$GITHUB_RUN_ID-$1" id=""
+            gh workflow run ios-build.yml --ref "$REF" -f runner="$1" -f token="$t" >/dev/null
+            for _ in $(seq 1 30); do
+              sleep 4
+              id=$(gh run list -w ios-build.yml -L 20 --json databaseId,displayTitle \
+                   -q ".[] | select(.displayTitle==\"ios $1 $t\") | .databaseId" | head -1)
+              [ -n "$id" ] && { echo "$id"; return 0; }
+            done
+            echo "找不到刚触发的 ios-build run（runner=$1）" >&2
+            return 1
+          }
+          job_status() {
+            gh api "repos/$GH_REPO/actions/runs/$1/jobs" -q '.jobs[0].status // "queued"' 2>/dev/null || echo queued
+          }
+          waiting() {
+            case "$(job_status "$1")" in
+              in_progress|completed) return 1 ;;
+              *) return 0 ;;
+            esac
+          }
+          id=$(start macos-26)
+          echo "Apple Silicon 构建 run: $id"
+          end=$((SECONDS + WAIT * 60))
+          while waiting "$id" && [ "$SECONDS" -lt "$end" ]; do sleep 20; done
+          if waiting "$id"; then
+            echo "排队超过 ${WAIT} 分钟，取消并切换到 Intel（macos-26-intel）"
+            gh run cancel "$id" || true
+            sleep 5
+            id=$(start macos-26-intel)
+            echo "已切换到 Intel 机器" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "构建任务: https://github.com/$GH_REPO/actions/runs/$id" >> "$GITHUB_STEP_SUMMARY"
+          echo "IPA 在该 run 的 Artifacts 里下载（Bill-ipa）" >> "$GITHUB_STEP_SUMMARY"
+          gh run watch "$id" --exit-status --interval 30

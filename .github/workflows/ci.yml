@@ -1,0 +1,35 @@
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -r typecheck
+      - run: pnpm --filter web build
+      - name: iOS 15.5 兼容检查（正则后行断言会白屏）
+        run: |
+          if grep -rqF -e '(?<=' -e '(?<!' apps/web/dist/assets/; then
+            echo '产物含正则后行断言，iOS 15.5 会白屏'
+            exit 1
+          fi
+      - name: 服务端测试
+        run: |
+          grep -vE '^(rapidocr|onnxruntime)' server/requirements.txt > /tmp/req.txt
+          pip install -r /tmp/req.txt pytest
+          pytest server

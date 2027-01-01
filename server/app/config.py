@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     app_name: str = "拾光记账"
-    version: str = "1.0.0"
+    version: str = "1.0.5"
 
     db_path: str = "./data/bill.sqlite"
 

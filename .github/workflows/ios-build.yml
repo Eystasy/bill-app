@@ -1,0 +1,111 @@
+name: ios-build
+run-name: ios ${{ inputs.runner }} ${{ inputs.token }}
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: 'macOS runner 标签'
+        type: string
+        default: macos-26
+      token:
+        description: '调度器匹配 run 用的标记（手动触发可留空）'
+        type: string
+        default: ''
+permissions:
+  contents: read
+jobs:
+  ipa:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: 固定 Xcode 26（M 与 Intel 工具链一致）
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$XCODE" ]; then sudo xcode-select -s "$XCODE"; fi
+          xcodebuild -version
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter web build
+      - name: iOS 15.5 兼容检查（正则后行断言会白屏）
+        run: |
+          if grep -rqF -e '(?<=' -e '(?<!' apps/web/dist/assets/; then
+            echo '产物含正则后行断言，iOS 15.5 会白屏'
+            exit 1
+          fi
+      - name: 生成 iOS 工程并注册 URL Scheme
+        working-directory: apps/web
+        run: |
+          set -euo pipefail
+          pnpm exec cap add ios
+          pnpm exec cap sync ios
+          # Capacitor 必须锁 8.x（9 要求 iOS 16，15.5 装不了）
+          node -e "const v=require('./node_modules/@capacitor/ios/package.json').version;console.log('@capacitor/ios',v);if(!v.startsWith('8.')){console.error('Capacitor 不是 8.x');process.exit(1)}"
+          # 原生插件必须被识别
+          if ! grep -riq 'bill-native\|BillNative' ios/App/CapApp-SPM/Package.swift 2>/dev/null \
+             && ! grep -riq 'BillNative' ios/App/App/capacitor.config.json 2>/dev/null; then
+            echo 'BillNative 插件未被 Capacitor 识别'; exit 1
+          fi
+          # 部署目标不得高于 15.5（按数值比较，15.6 也装不了）
+          targets=$(grep -oE 'IPHONEOS_DEPLOYMENT_TARGET = [0-9]+(\.[0-9]+)?' ios/App/App.xcodeproj/project.pbxproj | awk '{print $3}' | sort -u)
+          [ -n "$targets" ] || { echo '找不到 IPHONEOS_DEPLOYMENT_TARGET'; exit 1; }
+          for t in $targets; do
+            if awk -v t="$t" 'BEGIN { exit !(t > 15.5) }'; then
+              echo "部署目标 $t 高于 iOS 15.5，无法安装"; exit 1
+            fi
+          done
+          echo "部署目标 $targets 均不高于 15.5"
+          # 注册 billapp:// URL Scheme（快捷指令唤起）
+          P=ios/App/App/Info.plist
+          if ! /usr/libexec/PlistBuddy -c 'Print :CFBundleURLTypes' "$P" >/dev/null 2>&1; then
+            /usr/libexec/PlistBuddy \
+              -c 'Add :CFBundleURLTypes array' \
+              -c 'Add :CFBundleURLTypes:0 dict' \
+              -c 'Add :CFBundleURLTypes:0:CFBundleURLName string top.okkk.bill' \
+              -c 'Add :CFBundleURLTypes:0:CFBundleURLSchemes array' \
+              -c 'Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string billapp' "$P"
+          fi
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleURLTypes' "$P"
+      - name: 覆盖应用图标与启动图
+        working-directory: apps/web
+        run: |
+          set -euo pipefail
+          assets=ios/App/App/Assets.xcassets
+          if [ -f resources/icon-ios.png ]; then
+            for f in "$assets"/AppIcon.appiconset/*.png; do
+              [ -e "$f" ] && cp resources/icon-ios.png "$f"
+            done
+            echo '已覆盖 AppIcon'
+          else
+            echo 'resources/icon-ios.png 不存在，保留默认图标'
+          fi
+          if [ -f resources/splash.png ]; then
+            for f in "$assets"/Splash.imageset/*.png; do
+              [ -e "$f" ] && cp resources/splash.png "$f"
+            done
+            echo '已覆盖 Splash'
+          else
+            echo 'resources/splash.png 不存在，保留默认启动图'
+          fi
+      - name: 打未签名 IPA
+        working-directory: apps/web
+        run: |
+          set -euo pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App \
+            -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+          rm -rf Payload Bill.ipa
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry Bill.ipa Payload
+          ls -lh Bill.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Bill-ipa
+          path: apps/web/Bill.ipa
+          if-no-files-found: error

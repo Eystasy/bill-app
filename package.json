@@ -1,6 +1,6 @@
 {
   "name": "bill-app",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "private": true,
   "description": "三端同步记账应用：React + Capacitor 8 + Tauri 2 + FastAPI + SQLite",
   "packageManager": "pnpm@12.23.0",
