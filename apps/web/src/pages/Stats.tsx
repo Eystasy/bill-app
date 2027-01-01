@@ -30,6 +30,8 @@ import { categoryLookup, useCategories, useLedgers, useGroup, useTxns } from '..
 import { Avatar, CategoryIcon } from '../components/Icon';
 import { LedgerCapsules } from '../components/LedgerCapsules';
 import { Segmented } from '../components/Ui';
+import { DatePicker } from '../components/DatePicker';
+import { PeriodSheet } from '../components/PeriodSheet';
 import { BarChart, DONUT_COLORS, DonutChart, compactYuan } from '../components/Charts';
 import { AiPanel } from '../components/AiPanel';
 
@@ -39,7 +41,7 @@ const PRESET_OPTIONS: { value: Preset; label: string }[] = [
   { value: 'month', label: '月' },
   { value: 'year', label: '年' },
   { value: 'all', label: '全部' },
-  { value: 'custom', label: '自定义' },
+  { value: 'custom', label: '范围' },
 ];
 
 function pctLabel(cur: number, prev: number): string | null {
@@ -80,6 +82,7 @@ export function Stats() {
   const [preset, setPreset] = useState<Preset>('month');
   const [anchor, setAnchor] = useState<string>(today);
   const [custom, setCustom] = useState<CustomRange>(() => ({ start: today, end: today }));
+  const [picking, setPicking] = useState<'none' | 'period' | 'start' | 'end'>('none');
   const [kind, setKind] = useState<'expense' | 'income'>('expense');
   const [activeBucket, setActiveBucket] = useState<string | null>(null);
   const [activeCat, setActiveCat] = useState<string | null>(null);
@@ -250,7 +253,9 @@ export function Stats() {
             <ChevronLeft size={20} />
           </button>
           <div className="period-label">
-            <strong>{win.label}</strong>
+            <button type="button" className="period-label-btn" disabled={preset === 'all' || preset === 'custom'} onClick={() => setPicking('period')}>
+              <strong>{win.label}{preset !== 'all' && preset !== 'custom' ? ' ▾' : ''}</strong>
+            </button>
             <span>
               {preset === 'all'
                 ? '统计全部账单'
@@ -270,34 +275,48 @@ export function Stats() {
             </button>
           )}
         </div>
-        {preset === 'custom' && (
-          <div className="custom-range">
-            <label>
-              <span>开始</span>
-              <input
-                type="date"
-                value={custom.start}
-                max="2099-12-31"
-                onChange={(e) => {
-                  const v = e.target.value;
-                  if (isValidDay(v)) setCustom((c) => ({ start: v, end: v > c.end ? v : c.end }));
-                }}
-              />
-            </label>
-            <span className="custom-range-sep">至</span>
-            <label>
-              <span>结束</span>
-              <input
-                type="date"
-                value={custom.end}
-                max="2099-12-31"
-                onChange={(e) => {
-                  const v = e.target.value;
-                  if (isValidDay(v)) setCustom((c) => ({ start: v < c.start ? v : c.start, end: v }));
-                }}
-              />
-            </label>
-          </div>
+        {(preset === 'custom' || preset === 'all') && (() => {
+          const first = scoped.reduce((a, t) => (t.day < a ? t.day : a), today);
+          const range = preset === 'custom' ? custom : { start: first, end: today };
+          const open = (which: 'start' | 'end') => {
+            if (preset === 'all') {
+              setCustom(range);
+              changePreset('custom');
+            }
+            setPicking(which);
+          };
+          return (
+            <div className="range-btns">
+              <button type="button" onClick={() => open('start')}>{range.start.replace(/-/g, '/')} ▾</button>
+              <span>~</span>
+              <button type="button" onClick={() => open('end')}>{range.end.replace(/-/g, '/')} ▾</button>
+            </div>
+          );
+        })()}
+        {picking === 'period' && (preset === 'month' || preset === 'year') && (
+          <PeriodSheet
+            mode={preset}
+            anchor={anchor}
+            today={today}
+            firstDay={scoped.reduce((a, t) => (t.day < a ? t.day : a), today)}
+            onClose={() => setPicking('none')}
+            onPick={(d) => {
+              setAnchor(d);
+              setPicking('none');
+            }}
+          />
+        )}
+        {(picking === 'start' || picking === 'end' || (picking === 'period' && preset === 'week')) && (
+          <DatePicker
+            day={picking === 'start' ? custom.start : picking === 'end' ? custom.end : anchor}
+            onClose={() => setPicking('none')}
+            onConfirm={(v) => {
+              if (picking === 'start') setCustom((c) => ({ start: v, end: v > c.end ? v : c.end }));
+              else if (picking === 'end') setCustom((c) => ({ start: v < c.start ? v : c.start, end: v }));
+              else setAnchor(v);
+              setPicking('none');
+            }}
+          />
         )}
         {win.prevStart && win.prevEnd && (
           <div className="stats-compare-note">

@@ -1430,3 +1430,38 @@ html[data-skin='windows'] .chip {
     height: min(760px, calc(100vh - 40px));
   }
 }
+
+.date-sheet { padding: 16px 18px calc(16px + var(--safe-bottom)); }
+.date-sheet button, .date-sheet select { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.date-head { display: flex; align-items: center; gap: 8px; font-size: 18px; }
+.date-head strong { flex: 1; }
+.date-head button { width: 44px; height: 40px; font-size: 28px; }
+.date-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; margin: 8px 0; }
+.date-grid > span { font-size: 12px; opacity: 0.55; }
+.date-sheet .date-grid button { height: 40px; border-radius: 12px; }
+.date-sheet .date-grid .is-today { color: #ee5037; font-weight: 700; }
+.date-sheet .date-grid .is-picked { background: #ee5037; color: #fff; }
+.date-time { display: flex; align-items: center; gap: 8px; }
+.date-time span { flex: 1; }
+.date-sheet .date-time select, .date-sheet .date-actions button { padding: 10px 12px; border-radius: 12px; background: rgba(127,127,127,0.12); }
+.date-actions { display: flex; gap: 12px; margin-top: 14px; }
+.date-actions button { flex: 1; }
+.date-sheet .date-actions .is-primary { background: #ee5037; color: #fff; }
+
+/* 手机记账面板加高到接近全屏 */
+@media (max-width: 899px) {
+  .overlay-root[data-variant='auto'] .overlay-panel.quick-overlay-panel,
+  .quick-add.mode-overlay {
+    height: calc(100dvh - env(safe-area-inset-top, 0px) - 8px);
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 8px);
+  }
+}
+
+.dp-head button.dp-now { width: auto; font-size: 15px; color: #e8694f; }
+.ps-body { max-height: 60vh; overflow-y: auto; margin-top: 8px; }
+.ps-months { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.dp button.ps-cell { height: 44px; border-radius: 14px; background: rgba(128, 128, 128, 0.12); }
+.dp button.ps-year { width: 100%; margin-bottom: 8px; }
+.dp button.ps-cell.is-active { background: #e8694f; color: #fff; }
+.range-btns { display: flex; justify-content: space-around; align-items: center; }
+.range-btns button, .period-label-btn { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; padding: 6px; }

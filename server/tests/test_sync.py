@@ -954,7 +954,7 @@ def test_db_schema_uses_wal_and_indexes(client, seeded):
 def test_trash_purge_manual_and_expired(client, seeded):
     from app import sync as sync_module
 
-    admin = login(client)
+    admin = login(client, "admin", "adminpass1")
     conn = get_conn()
     try:
         cat = conn.execute("SELECT id FROM categories WHERE name = '外卖'").fetchone()["id"]

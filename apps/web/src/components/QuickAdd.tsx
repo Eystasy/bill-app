@@ -43,6 +43,7 @@ import {
 import { useAppStore } from '../store/appStore';
 import { useCategories, useLedgers, useTxns } from '../hooks/useCore';
 import { Avatar, CategoryIcon, Spinner } from './Icon';
+import { DatePicker } from './DatePicker';
 import { CheckMark, ConfirmDialog, Overlay, Segmented } from './Ui';
 
 const BIG_AMOUNT_CENTS = 10_000_000; // ¥100,000.00
@@ -138,11 +139,11 @@ export function QuickAdd({ mode = 'overlay' }: { mode?: 'overlay' | 'page' }) {
   const [ocr, setOcr] = useState<OcrDraft>(OCR_IDLE);
   const [saving, setSaving] = useState(false);
   const [bigConfirm, setBigConfirm] = useState(false);
-  const [sheet, setSheet] = useState<'none' | 'ledger' | 'split'>('none');
+  const [sheet, setSheet] = useState<'none' | 'ledger' | 'split' | 'date'>('none');
   const [shake, setShake] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const dateInputRef = useRef<HTMLInputElement>(null);
+  const [dateOpen, setDateOpen] = useState(false);
   const lastOcrReq = useRef(0);
   const alive = useRef(true);
   useEffect(() => {
@@ -440,9 +441,10 @@ export function QuickAdd({ mode = 'overlay' }: { mode?: 'overlay' | 'page' }) {
       const isToday = day === today;
       let at: number;
       if (editing) {
-        at = day === editing.day ? editing.occurred_at : moveMsToDay(editing.occurred_at, day);
+        const base = occurredAt ?? editing.occurred_at;
+        at = day === editing.day && base === editing.occurred_at ? base : moveMsToDay(base, day);
       } else if (occurredAt) {
-        at = occurredAt;
+        at = moveMsToDay(occurredAt, day);
       } else if (isToday) {
         at = Date.now();
       } else {
@@ -635,23 +637,14 @@ export function QuickAdd({ mode = 'overlay' }: { mode?: 'overlay' | 'page' }) {
       <div className="chips-row">
         <button type="button" className="chip" onClick={() => setSheet('ledger')} aria-label="选择账本">
           <Wallet size={15} />
-          <span className="chip-text">{ledger ? `${ledger.avatar ?? '📒'} ${ledger.name}` : '我的账本'}</span>
+          <span className="chip-text">{ledger ? ledger.name : '我的账本'}</span>
           <ChevronDown size={13} />
         </button>
-        <label className={`chip chip-date ${ocr.dayNeedsConfirm ? 'is-warn' : ''}`}>
+        <button type="button" onClick={() => setDateOpen(true)} aria-label="选择日期和时间" className={`chip chip-date ${ocr.dayNeedsConfirm ? 'is-warn' : ''}`}>
           <Calendar size={15} />
           <span className="chip-text">{isOcr && ocr.dayNeedsConfirm ? `请确认 ${formatMonthDay(day)}` : dateChipLabel(day, today)}</span>
           <ChevronDown size={13} />
-          <input
-            ref={dateInputRef}
-            type="date"
-            className="chip-date-input"
-            aria-label="记账日期"
-            value={day}
-            max="2099-12-31"
-            onChange={(e) => setDayFromInput(e.target.value)}
-          />
-        </label>
+        </button>
         {kind === 'expense' && (
           <button
             type="button"
@@ -782,6 +775,18 @@ export function QuickAdd({ mode = 'overlay' }: { mode?: 'overlay' | 'page' }) {
   // ---- Sheets & dialogs (rendered inside the same subtree; portals go to body) ----
   const sheets = (
     <>
+      {dateOpen && (
+        <DatePicker
+          day={day}
+          time={{ h: new Date(occurredAt ?? editing?.occurred_at ?? Date.now()).getHours(), m: new Date(occurredAt ?? editing?.occurred_at ?? Date.now()).getMinutes() }}
+          onClose={() => setDateOpen(false)}
+          onConfirm={(d, h, m) => {
+            setDayFromInput(d);
+            setOccurredAt(msAtLocalTime(d, h, m));
+            setDateOpen(false);
+          }}
+        />
+      )}
       <Overlay open={sheet === 'ledger'} onClose={() => setSheet('none')} variant="sheet" className="pick-sheet">
         <div className="sheet-handle" />
         <h3 className="sheet-title">记入哪个账本</h3>
