@@ -477,6 +477,16 @@ def test_ledgers_cannot_be_created_or_deleted_only_own_renamed(client, seeded):
     assert me["group_name"] == "我们的新家" and me["group_avatar"] == "🏠"
     assert push_one(client, admin, make_group_op(str(uuid.uuid4()), name="别人的家", base_rev=0))["code"] == "FORBIDDEN"
 
+    # 上传的图片头像（data URL）远长于 512 字符，账本和总账本都应接受。
+    image = "data:image/jpeg;base64," + "A" * 130_000
+    r = push_one(client, admin, make_ledger_op(admin_ledger, name="带图账本", avatar=image, owner_id=seeded["admin"]["id"], base_rev=2))
+    assert r["status"] == "ok"
+    r = push_one(client, bob, make_group_op(seeded["admin"]["group_id"], name="带图的家", avatar=image, base_rev=2))
+    assert r["status"] == "ok"
+    for bad in ("data:image/jpeg;base64," + "A" * 160_000, "x" * 513):
+        r = push_one(client, admin, make_ledger_op(admin_ledger, name="超限", avatar=bad, owner_id=seeded["admin"]["id"], base_rev=3))
+        assert r["status"] == "error"
+
 
 # ---------------------------------------------------------------------------
 # Categories

@@ -419,6 +419,21 @@ def _validate_category(conn: sqlite3.Connection, user: dict[str, Any], data: dic
     }
 
 
+# 与前端 validateAvatar 一致：图片头像是 data URL（压缩后不超过 100KB，base64 约 137K 字符）
+MAX_AVATAR_IMAGE_LEN = 160_000
+AVATAR_IMAGE_PREFIXES = ("data:image/png;base64,", "data:image/jpeg;base64,", "data:image/webp;base64,")
+
+
+def _clean_avatar(avatar: Any) -> str | None:
+    if avatar is None or avatar == "":
+        return None
+    if isinstance(avatar, str):
+        limit = MAX_AVATAR_IMAGE_LEN if avatar.startswith(AVATAR_IMAGE_PREFIXES) else 512
+        if len(avatar) <= limit:
+            return avatar
+    raise _bad("头像无效", "avatar")
+
+
 def _validate_ledger(user: dict[str, Any], data: dict[str, Any]) -> dict[str, Any]:
     if "owner_id" in data and data.get("owner_id") not in (None, user["id"]):
         raise ApiError(403, "FORBIDDEN", "不能把账本转让给他人")
@@ -433,11 +448,7 @@ def _validate_ledger(user: dict[str, Any], data: dict[str, Any]) -> dict[str, An
     name = name.strip()
     if len(name) > 24:
         raise _bad("账本名称过长（最多 24 字）", "name")
-    avatar = data.get("avatar")
-    if avatar is not None and (not isinstance(avatar, str) or len(avatar) > 512):
-        raise _bad("头像无效", "avatar")
-    if avatar == "":
-        avatar = None
+    avatar = _clean_avatar(data.get("avatar"))
     return {"owner_id": user["id"], "name": name, "avatar": avatar, "deleted": 0}
 
 
@@ -448,11 +459,7 @@ def _validate_group(data: dict[str, Any]) -> dict[str, Any]:
     name = name.strip()
     if len(name) > 32:
         raise _bad("群组名称过长（最多 32 字）", "name")
-    avatar = data.get("avatar")
-    if avatar is not None and (not isinstance(avatar, str) or len(avatar) > 512):
-        raise _bad("头像无效", "avatar")
-    if avatar == "":
-        avatar = None
+    avatar = _clean_avatar(data.get("avatar"))
     return {"name": name, "avatar": avatar}
 
 
