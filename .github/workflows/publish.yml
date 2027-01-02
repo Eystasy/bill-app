@@ -1,0 +1,30 @@
+name: publish
+on:
+  workflow_dispatch:
+    inputs:
+      tag: { required: true }
+      win_run: { required: true }
+      ios_run: { required: true }
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Bill-windows
+          path: dist
+          run-id: ${{ inputs.win_run }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: HaoBill-ipa
+          path: dist
+          run-id: ${{ inputs.ios_run }}
+          github-token: ${{ github.token }}
+      - run: gh release create "$TAG" dist/*.exe dist/*.ipa --repo "$GITHUB_REPOSITORY" --verify-tag --title "好记账 $TAG" --generate-notes
+        env:
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
