@@ -60,7 +60,7 @@ jobs:
     uses: ./.github/workflows/ios-build.yml
     with:
       # 长时间排队时可临时改成 macos-26-intel
-      runner: macos-26
+      runner: macos-26-intel
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
