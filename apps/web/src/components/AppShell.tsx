@@ -348,8 +348,8 @@ export function AppShell() {
   }, []);
 
   const closeDrawer = useCallback(() => setSidebarOpen(false), [setSidebarOpen]);
-  const doSignOut = async () => {
-    await signOut();
+  const doSignOut = async (keepCache = false) => {
+    await signOut({ keepCache });
     navigate('/login', { replace: true });
   };
 
@@ -414,7 +414,7 @@ export function AppShell() {
         {authExpired && (
           <div className="expired-banner" role="alert">
             <span>登录已过期，本机账单仍可查看和记账。重新登录后会自动继续同步。</span>
-            <button type="button" className="btn btn-sm btn-primary" onClick={() => void doSignOut()}>
+            <button type="button" className="btn btn-sm btn-primary" onClick={() => void doSignOut(true)}>
               重新登录
             </button>
           </div>

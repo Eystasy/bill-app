@@ -3,6 +3,7 @@ import {
   fetchConfig,
   fetchMe,
   fetchMembers,
+  hasNativeSession,
   login as apiLogin,
   logout as apiLogout,
   setAuthLostHandler,
@@ -27,6 +28,7 @@ import {
   liveDbName,
   setAppContext,
 } from './core/session';
+import { clearCachedUser, loadCachedUser, saveCachedUser } from './core/userCache';
 import type { Member, SessionUser } from './core/types';
 import { closeDatabase, getMeta, openDatabase, setMeta } from './db/db';
 import {
@@ -37,8 +39,15 @@ import {
 } from './db/seed';
 import { useAppStore } from './store/appStore';
 import { startSyncEngine, stopSyncEngine } from './sync/engine';
+import { notifyOffline } from './sync/offlineNotice';
 
-export const APP_VERSION = '1.0.10';
+export const APP_VERSION = '1.0.11';
+
+// 用户资料一有变化就写入缓存；同步进入离线状态时提示一次。
+useAppStore.subscribe((s, prev) => {
+  if (s.mode === 'live' && s.user && s.user !== prev.user) saveCachedUser(s.user);
+  if (s.sync.status === 'offline' && prev.sync.status !== 'offline') notifyOffline();
+});
 
 function applySkinDom(skin: Skin): void {
   const root = document.documentElement;
@@ -158,6 +167,27 @@ export async function bootApp(): Promise<void> {
     return;
   }
 
+  // 本地优先：有缓存就直接进主界面，登录验证放到后台。
+  const cached = loadCachedUser();
+  if (cached) {
+    try {
+      await enterLive(cached);
+      void verifySession(cached);
+      return;
+    } catch (err) {
+      console.warn('open cached workspace failed', err);
+    }
+  }
+
+  // 桌面端 / iOS 没有保存过令牌：不联网，直接到登录页。
+  if (isNativeClient() && !(await hasNativeSession())) {
+    s.clearSession();
+    s.setShell({ mode: 'live', today: localDay(), skin });
+    s.setReady(true);
+    return;
+  }
+
+  // 没有缓存（从旧版本升级后的第一次启动）：联网确认一次。
   try {
     const user = await fetchMe();
     await enterLive(user);
@@ -182,6 +212,22 @@ export async function bootApp(): Promise<void> {
   }
 }
 
+/** 后台验证登录。失败不退出：网络问题只提示，401 由顶部横幅提示重新登录。 */
+async function verifySession(cached: SessionUser): Promise<void> {
+  try {
+    const fresh = await fetchMe();
+    const s = useAppStore.getState();
+    if (s.mode !== 'live' || s.user?.id !== cached.id) return;
+    if (fresh.id !== cached.id || fresh.group_id !== cached.group_id) {
+      await enterLive(fresh);
+    } else {
+      s.setSession({ user: fresh, groupId: fresh.group_id, mode: 'live' });
+    }
+  } catch (err) {
+    if (isNetworkErrorText(err) || (err instanceof ApiError && err.status >= 500)) notifyOffline();
+  }
+}
+
 function isNetworkErrorText(err: unknown): boolean {
   return err instanceof ApiError && (err.code === 'NETWORK_ERROR' || err.code === 'TIMEOUT');
 }
@@ -198,7 +244,8 @@ export async function signUpWithInvite(input: InviteInput): Promise<void> {
   await enterLive(user);
 }
 
-export async function signOut(): Promise<void> {
+export async function signOut(options: { keepCache?: boolean } = {}): Promise<void> {
+  if (!options.keepCache) clearCachedUser();
   stopSyncEngine();
   exitDemoFlag();
   const mode = useAppStore.getState().mode;
@@ -207,6 +254,7 @@ export async function signOut(): Promise<void> {
   closeDatabase();
   const s = useAppStore.getState();
   s.clearSession();
+  if (!options.keepCache) clearCachedUser();
   s.setShell({ mode: 'live', today: localDay() });
   s.setReady(true);
 }

@@ -14,19 +14,6 @@ import { Shortcuts } from './pages/Shortcuts';
 import { Login } from './pages/Login';
 import { Join } from './pages/Join';
 
-function Splash() {
-  return (
-    <div className="splash" role="status" aria-live="polite">
-      <span className="brand-mark splash-mark">¥</span>
-      <strong>好记账</strong>
-      <span className="splash-sub">正在打开账本…</span>
-      <span className="splash-bar">
-        <i />
-      </span>
-    </div>
-  );
-}
-
 /** Standalone /quick page (deep link, screenshots, URL scheme fallback). */
 function QuickPage() {
   return (
@@ -58,7 +45,8 @@ function LiveGate() {
     }
   }, [ready, user, mode, location.pathname, homeScope, openQuickOnLaunch, openQuick]);
 
-  if (!ready) return <Splash />;
+  // 只在读取本地数据库的瞬间为空白，不再显示加载动画。
+  if (!ready) return null;
 
   const isAuthPath = location.pathname === '/login' || location.pathname === '/join';
 

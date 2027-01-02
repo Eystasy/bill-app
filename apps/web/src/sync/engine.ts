@@ -44,6 +44,7 @@ let running: Promise<void> | null = null;
 let again = false;
 let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 let listenersBound = false;
+let retryTimer: ReturnType<typeof setTimeout> | null = null;
 
 let socket: WebSocket | null = null;
 let wsReconnectTimer: ReturnType<typeof setTimeout> | null = null;
@@ -123,6 +124,10 @@ export function stopSyncEngine(): void {
   }
   closeSocket();
   wsRetry = 0;
+  if (retryTimer) {
+    clearTimeout(retryTimer);
+    retryTimer = null;
+  }
 }
 
 /** Test helper. */
@@ -213,6 +218,11 @@ function handleSyncError(err: unknown): void {
   if (err instanceof ApiError) {
     if (isNetworkError(err) || err.status >= 500) {
       s.syncSet({ status: 'offline', message: '网络不可用，本机已保存' });
+      // 服务器暂时连不上时，30 秒后自动重试。
+      retryTimer ??= setTimeout(() => {
+        retryTimer = null;
+        scheduleSync(0);
+      }, 30_000);
       return;
     }
     if (err.status === 401 || err.code === 'UNAUTHENTICATED') {

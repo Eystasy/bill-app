@@ -100,6 +100,12 @@ export async function loadNativeTokens(): Promise<void> {
   accessExpiresAt = Number(localStorage.getItem(EXPIRY_KEY) || 0);
 }
 
+/** 本机是否保存过登录令牌（不联网）。 */
+export async function hasNativeSession(): Promise<boolean> {
+  await loadNativeTokens();
+  return Boolean(accessToken || refreshToken);
+}
+
 export async function clearNativeTokens(): Promise<void> {
   accessToken = null;
   refreshToken = null;
@@ -294,15 +300,20 @@ async function authPost(path: string, body: Record<string, unknown>): Promise<Se
   const headers = new Headers({ 'Content-Type': 'application/json' });
   if (native) headers.set('X-Client-Mode', 'native');
   let res: Response;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 15_000);
   try {
     res = await fetch(apiUrl(path), {
+      signal: ctrl.signal,
       method: 'POST',
       headers,
       body: JSON.stringify(body),
       credentials: native ? 'omit' : 'include',
     });
   } catch (err) {
-    throw networkError(err);
+    throw networkError(err, ctrl.signal.aborted);
+  } finally {
+    clearTimeout(timer);
   }
   if (!res.ok) throw await parseError(res);
   const data = (await res.json()) as AuthResponse;
